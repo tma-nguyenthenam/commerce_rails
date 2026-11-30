@@ -210,6 +210,7 @@ module Orders
       #                  .where("stock >= ?", quantity)
       #                  .update_all(["stock = stock - ?, updated_at = ?", quantity, Time.current])
       # raise OutOfStock if updated.zero?
+      raise OutOfStock if product.stock < quantity
       Karafka.producer.produce_async(
         topic: 'order.created',
         payload: { order_id: order.id, product_id: product.id, quantity: quantity }.to_json

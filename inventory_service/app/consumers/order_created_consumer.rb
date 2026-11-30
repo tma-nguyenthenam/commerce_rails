@@ -1,5 +1,4 @@
 class OrderCreatedConsumer < ApplicationConsumer
-  class OutOfStock < StandardError; end
   def consume
     messages.each do |message|
       process_order(message.payload)
@@ -24,7 +23,6 @@ class OrderCreatedConsumer < ApplicationConsumer
       updated = Product.where(id: data['product_id'])
                        .where("stock >= ?", data['quantity'])
                        .update_all(["stock = stock - ?, updated_at = ?", data['quantity'], Time.current])
-      raise OutOfStock if updated.zero?
       logger.info "[inventory] order #{data['order_id']} deducted #{data['quantity']} of product #{data['product_id']}"
     end
   end
