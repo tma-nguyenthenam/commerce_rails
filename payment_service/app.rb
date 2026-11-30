@@ -2,6 +2,7 @@
 require "sinatra/base"
 require "json"
 require "openssl"
+require "active_record"
 
 require_relative "gateways/fake_gateway"
 require_relative "service/payment_processor"
@@ -111,6 +112,38 @@ class PaymentService < Sinatra::Base
     )
 
     payment.to_json
+  end
+
+  get "/migrate" do
+    ActiveRecord::Base.establish_connection(
+      ENV.fetch("DATABASE_URL")
+    )
+
+    ActiveRecord::Migration.verbose = false
+
+    begin
+      context = ActiveRecord::MigrationContext.new('db/migrate')
+      migrated = context.migrate
+
+      {
+        status: 'success',
+        current_version: context.current_version,
+        migrated_count: migrated.size,
+        migrations: migrated.map do |m|
+          {
+            version: m.version,
+            name: m.name,
+            filename: m.filename
+          }
+        end
+      }.to_json
+    rescue StandardError => e
+      {
+        status: 'error',
+        message: e.message,
+        error_class: e.class.name
+      }.to_json
+    end
   end
 
 end

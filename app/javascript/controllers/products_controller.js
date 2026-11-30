@@ -255,7 +255,7 @@ export class ProductFormComponent extends BaseComponent {
 
 export class ProductDetailComponent extends BaseComponent {
   init() {
-    document.body.style.backgroundColor = '#fff';
+    // document.body.style.backgroundColor = '#fff';
     this.imageGallery();
     this.optionsEvent();
     window.toast = this.toast;

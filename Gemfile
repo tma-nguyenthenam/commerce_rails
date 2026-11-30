@@ -53,6 +53,9 @@ end
 gem "propshaft"
 gem "json", "~> 2.15" # json 3.x không tương thích ActiveSupport 8.0 (lỗi quirks_mode khi ghi cookie)
 
+# Kafka
+gem "karafka", ">= 2.6.0"
+
 # Local gem for order_pricing
 gem "order_pricing", path: "./vendor/gems/order_pricing"
 gem "training_admin_engine", path: "./vendor/engines/training_admin_engine"

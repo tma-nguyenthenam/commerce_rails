@@ -120,7 +120,7 @@ module Orders
       priced_lines = lines.map do |line|
         product = products.fetch(line[:product_id])
 
-        reserve_stock!(product, line[:quantity])
+        reserve_stock!(order, product, line[:quantity])
 
         order.items.create!(
           product: product,
@@ -205,11 +205,15 @@ module Orders
     #
     # Ta cũng cập nhật updated_at vì update_all bỏ qua timestamp tự động; nếu không,
     # cache danh sách sản phẩm (Catalog) sẽ không biết tồn kho đã đổi (bước 7).
-    def reserve_stock!(product, quantity)
-      updated = Product.where(id: product.id)
-                       .where("stock >= ?", quantity)
-                       .update_all(["stock = stock - ?, updated_at = ?", quantity, Time.current])
-      raise OutOfStock if updated.zero?
+    def reserve_stock!(order, product, quantity)
+      # updated = Product.where(id: product.id)
+      #                  .where("stock >= ?", quantity)
+      #                  .update_all(["stock = stock - ?, updated_at = ?", quantity, Time.current])
+      # raise OutOfStock if updated.zero?
+      Karafka.producer.produce_async(
+        topic: 'order.created',
+        payload: { order_id: order.id, product_id: product.id, quantity: quantity }.to_json
+      )
     end
 
     # Structured log: một dòng JSON, dễ lọc theo request_id/order_id trong hệ thống log.
