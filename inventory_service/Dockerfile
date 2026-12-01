@@ -9,6 +9,8 @@ RUN apt-get update -qq && \
     build-essential \
     && rm -rf /var/lib/apt/lists/*
 
+RUN gem install foreman
+
 COPY Gemfile Gemfile.lock ./
 
 RUN bundle config set version system
@@ -21,4 +23,5 @@ COPY . .
 
 EXPOSE 9393
 
-CMD ["bundle", "exec", "puma", "-b", "tcp://0.0.0.0:9393"]
+# CMD ["bundle", "exec", "puma", "-b", "tcp://0.0.0.0:9393"]
+CMD ["foreman", "start"]

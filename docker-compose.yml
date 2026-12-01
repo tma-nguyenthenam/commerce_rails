@@ -108,7 +108,7 @@ services:
     build:
       context: ./inventory_service
       dockerfile: Dockerfile
-    command: bundle exec puma -b tcp://0.0.0.0:9393
+    command: foreman start
     environment:
       KAFKA_BROKERS: kafka:9092
       DATABASE_URL: postgres://commerce:password@db:5432/commerce
@@ -119,22 +119,6 @@ services:
       - db
     volumes:
       - ./inventory_service:/app
-
-  inventory_service_consumer:
-    build:
-      context: ./inventory_service
-      dockerfile: Dockerfile
-    container_name: inventory_service_consumer
-    command: bundle exec karafka server
-    environment:
-      KAFKA_BROKERS: kafka:9092
-      DATABASE_URL: postgres://commerce:password@db:5432/commerce
-    depends_on:
-      - kafka
-      - db
-    volumes:
-      - ./inventory_service:/app
-    restart: unless-stopped
 
 volumes:
   pgdata:
