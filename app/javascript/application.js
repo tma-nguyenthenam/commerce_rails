@@ -5,6 +5,7 @@ import { CategoryDialog, ProductFormComponent, ProductDetailComponent } from "co
 import { SliderComponent } from "controllers/store_controller";
 import { DashboardComponent } from "admin/controllers/dashboard_controller";
 import { ProductsController } from "admin/controllers/products_controller";
+import { CategoriesController } from "admin/controllers/categories_controller";
 
 document.addEventListener('turbo:load', () => {
   // Find all elements with data-component attribute
@@ -28,6 +29,9 @@ document.addEventListener('turbo:load', () => {
         break;
       case 'products-controller':
         new ProductsController(element);
+        break;
+      case 'categories-controller':
+        new CategoriesController(element);
         break;
     }
   });

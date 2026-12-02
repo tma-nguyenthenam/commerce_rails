@@ -49,9 +49,36 @@ module TrainingAdminEngine
           render json: {total_orders: orders_now }
         end
 
+        def revenue_by_month
+          start_date = Date.current.beginning_of_month - 11.months
+          end_date   = start_date + 12.months
+      
+          revenue_by_month = OrderItem
+            .joins(:order)
+            .where(orders: { status: "paid", created_at: start_date...end_date })
+            .group(Arel.sql("DATE_TRUNC('month', orders.created_at)::date"))
+            .sum(Arel.sql("order_items.quantity * order_items.unit_price"))
+      
+          revenue_by_month.transform_keys!(&:to_date)
+      
+          months = 12.times.map do |i|
+            month = start_date + i.months
+            revenue = revenue_by_month.fetch(month, 0)
+      
+            [month.strftime("%b"), revenue.to_f.round(2)]
+          end
+      
+          render json: { months: months }
+        end
+
         def products
-          products = Products.all
+          products = Product.all
           render json: { products: products }
+        end
+
+        def categories
+          categories = Category.all
+          render json: { categories: categories }
         end
 
         private
