@@ -1,6 +1,7 @@
 <%= hidden_field_tag 'api_v1_dashboard_stats_path', api_v1_dashboard_api_stats_path %>
 <%= hidden_field_tag 'api_v1_dashboard_orders_path', api_v1_dashboard_api_orders_path %>
 <%= hidden_field_tag 'api_v1_dashboard_revenue_by_month_path', api_v1_dashboard_api_revenue_by_month_path %>
+<%= hidden_field_tag 'api_v1_dashboard_category_order_percentages_path', api_v1_dashboard_api_category_order_percentages_path %>
 
 <div class="title-row">
   <h1>Dashboard</h1>
@@ -38,14 +39,9 @@
       <div class="head"><h2>Sales by Category</h2></div>
       <div class="donut-wrap">
         <div class="donut">
-          <div class="center"><b>1,284</b><small>orders</small></div>
+          <div class="center"><b>N/A</b><small>orders</small></div>
         </div>
-        <div class="legend">
-          <div class="row"><span class="sw" style="background:#6366f1"></span>Electronics <span class="val">40%</span></div>
-          <div class="row"><span class="sw" style="background:#10b981"></span>Clothing <span class="val">28%</span></div>
-          <div class="row"><span class="sw" style="background:#f59e0b"></span>Home & Garden <span class="val">18%</span></div>
-          <div class="row"><span class="sw" style="background:#ef4444"></span>Other <span class="val">14%</span></div>
-        </div>
+        <div class="legend"></div>
       </div>
     </div>
   </section>

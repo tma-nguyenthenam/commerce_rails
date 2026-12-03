@@ -71,6 +71,46 @@ module TrainingAdminEngine
           render json: { months: months }
         end
 
+        def category_order_percentages
+          date_range = 30.days.ago..Time.current
+      
+          counts_by_category_id = Order
+            .where(created_at: date_range)
+            .left_joins(items: { product: :category })
+            .where.not(items: { id: nil })
+            .group("categories.id")
+            .count("DISTINCT orders.id")
+      
+          total_orders = Order
+            .where(created_at: date_range)
+            .joins(:items)
+            .distinct
+            .count(:id)
+      
+          categories = Category.order(:name).map do |category|
+            count = counts_by_category_id.fetch(category.id, 0)
+      
+            {
+              category: category.name,
+              orders: count,
+              percent: total_orders.zero? ? 0 : (count * 100.0 / total_orders).round(2)
+            }
+          end
+      
+          other_count = counts_by_category_id.fetch(nil, 0)
+      
+          categories << {
+            category: "Other",
+            orders: other_count,
+            percent: total_orders.zero? ? 0 : (other_count * 100.0 / total_orders).round(2)
+          }
+      
+          render json: {
+            total_orders: total_orders,
+            categories: categories
+          }
+        end
+
         def products
           products = Product.all
           render json: { products: products }
