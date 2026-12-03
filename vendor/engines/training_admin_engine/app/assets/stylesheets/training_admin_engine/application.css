@@ -265,3 +265,9 @@ tbody tr:hover { background: #f8fafc; }
   display: flex;
   justify-content: center;
 }
+.icon-btn i {
+  color: var(--muted);
+}
+.stat i {
+  color: var(--text);
+}

@@ -2,8 +2,6 @@ import BaseComponent from 'components/base_component';
 
 export class DashboardComponent extends BaseComponent {
   init() {
-    console.log("=============== Init Dashboard ================");
-
     this.orderTableBody = document.getElementById("ordersBody");
     this.getDashboardStats();
     this.getRevenueBarChart();
@@ -30,6 +28,7 @@ export class DashboardComponent extends BaseComponent {
     const loader = document.createElement("div");
     loader.classList.add("loader");
     loader.classList.add("loader_bubble");
+    loader.style.cssText = "margin: auto";
     const chart = document.getElementById("chart");
     chart.appendChild(loader);
     const url = document.getElementById('api_v1_dashboard_revenue_by_month_path')?.value;
@@ -61,10 +60,7 @@ export class DashboardComponent extends BaseComponent {
   }
 
   getRecentOrdersTable() {
-    const loader = document.createElement("div");
-    loader.classList.add("loader");
-    loader.classList.add("loader_bubble");
-    this.orderTableBody.appendChild(loader);
+    this.orderTableBody.innerText = "Loading...";
     const url = document.getElementById('api_v1_dashboard_orders_path')?.value;
     fetch(url)
       .then(r => r.json())

@@ -113,7 +113,14 @@ module TrainingAdminEngine
 
         def format_value(value, format)
           case format
-          when :currency then ActionController::Base.helpers.number_to_currency(value,  unit: "₫", delimiter: ".", separator: ",")
+          when :currency then ActionController::Base.helpers.number_to_currency(
+            value,
+            unit: "₫",
+            delimiter: ".",
+            separator: ",",
+            precision: 0,
+            format: "%n %u"
+          )
           when :number   then ActionController::Base.helpers.number_with_delimiter(value)
           end
         end
@@ -137,7 +144,14 @@ module TrainingAdminEngine
           {
             order_id:      order.id,
             order_status:  order.status,
-            order_total:   ActionController::Base.helpers.number_to_currency(order.total,  unit: "₫", delimiter: ".", separator: ","),
+            order_total:   ActionController::Base.helpers.number_to_currency(
+              order.total,
+              unit: "₫",
+              delimiter: ".",
+              separator: ",",
+              precision: 0,
+              format: "%n %u"
+            ),
             created_at:    order.created_at.strftime("%d %b %Y %H:%M"),
             customer_id:   order.user_id,
             customer_name: order.user&.name || "Deleted customer"

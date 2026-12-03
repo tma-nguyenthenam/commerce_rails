@@ -6,7 +6,7 @@
   <%= csp_meta_tag %>
 
   <%= yield :head %>
-
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
   <%= stylesheet_link_tag    "training_admin_engine/application", media: "all" %>
   <%= javascript_include_tag "training_admin_engine/application", defer: true %>
   <%= javascript_importmap_tags %>
@@ -15,25 +15,25 @@
   <div class="layout">
     <aside class="sidebar" id="sidebar">
       <div class="brand">
-        <div class="logo">🛒</div>
+        <div class="logo"><i class="fas fa-store"></i></div>
         <span class="label">Store Admin</span>
       </div>
       <%= hidden_field_tag 'api_v1_dashboard_api_total_orders_by_month_path', api_v1_dashboard_api_total_orders_by_month_path %>
       <nav class="nav">
         <div class="nav-section-title">Main</div>
-        <div class="nav-item" data-href="/admin"><span class="icon">📊</span><span class="label">Dashboard</span></div>
-        <div class="nav-item" data-href="/admin/orders"><span class="icon">📦</span><span class="label">Orders</span><span class="badge" id="total_order">0</span></div>
-        <div class="nav-item" data-href="/admin/products"><span class="icon">🏷️</span><span class="label">Products</span></div>
-        <div class="nav-item" data-href="/admin/categories"><span class="icon">🗂️</span><span class="label">Categories</span></div>
+        <div class="nav-item" data-href="/admin"><span class="icon"><i class="fas fa-chart-bar"></i></span><span class="label">Dashboard</span></div>
+        <div class="nav-item" data-href="/admin/orders"><span class="icon"><i class="fas fa-box"></i></span><span class="label">Orders</span><span class="badge" id="total_order">0</span></div>
+        <div class="nav-item" data-href="/admin/products"><span class="icon"><i class="fas fa-tags"></i></span><span class="label">Products</span></div>
+        <div class="nav-item" data-href="/admin/categories"><span class="icon"><i class="fas fa-folder"></i></span><span class="label">Categories</span></div>
         <div class="nav-section-title">People</div>
-        <div class="nav-item"><span class="icon">👥</span><span class="label">Customers</span></div>
-        <div class="nav-item"><span class="icon">🧑‍💼</span><span class="label">Staff</span></div>
+        <div class="nav-item"><span class="icon"><i class="fas fa-user-friends"></i></span><span class="label">Customers</span></div>
+        <div class="nav-item"><span class="icon"><i class="fas fa-user-tie"></i></span><span class="label">Staff</span></div>
         <div class="nav-section-title">Insights</div>
-        <div class="nav-item"><span class="icon">📈</span><span class="label">Analytics</span></div>
-        <div class="nav-item"><span class="icon">💰</span><span class="label">Revenue</span></div>
+        <div class="nav-item"><span class="icon"><i class="fas fa-chart-line"></i></span><span class="label">Analytics</span></div>
+        <div class="nav-item"><span class="icon"><i class="fas fa-coins"></i></span><span class="label">Revenue</span></div>
         <div class="nav-section-title">System</div>
-        <div class="nav-item"><span class="icon">⚙️</span><span class="label">Settings</span></div>
-        <div class="nav-item"><span class="icon">❓</span><span class="label">Help Center</span></div>
+        <div class="nav-item"><span class="icon"><i class="fas fa-cog"></i></span><span class="label">Settings</span></div>
+        <div class="nav-item"><span class="icon"><i class="fas fa-question-circle"></i></span><span class="label">Help Center</span></div>
       </nav>
       <div class="sidebar-footer">
         <div class="user-chip">
@@ -49,10 +49,10 @@
     <div class="main">
       <header class="topbar">
         <button class="collapse-btn" id="collapseBtn" title="Toggle sidebar">☰</button>
-        <div class="search">🔍 <input id="searchInput" type="text" placeholder="Search orders, products, customers..." /></div>
+        <div class="search"><i class="fas fa-search"></i><input id="searchInput" type="text" placeholder="Search orders, products, customers..." /></div>
         <div class="right">
-          <button class="icon-btn">🔔<span class="dot"></span></button>
-          <button class="icon-btn">✉️<span class="dot"></span></button>
+          <button class="icon-btn"><i class="fas fa-bell"></i><span class="dot"></span></button>
+          <button class="icon-btn"><i class="fas fa-envelope"></i><span class="dot"></span></button>
         </div>
       </header>
       <%= yield %>
