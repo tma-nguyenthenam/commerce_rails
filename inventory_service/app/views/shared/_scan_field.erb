@@ -1,0 +1,8 @@
+<%# locals: name, placeholder, autofocus (optional) %>
+<input type="text"
+       name="<%= name %>"
+       placeholder="<%= placeholder %>"
+       class="scan-input"
+       autocomplete="off"
+       inputmode="text"
+       <%= "autofocus" if defined?(autofocus) && autofocus %>>

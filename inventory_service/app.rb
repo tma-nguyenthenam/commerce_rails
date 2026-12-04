@@ -3,10 +3,16 @@ require "sinatra/base"
 require 'sinatra/activerecord'
 require "json"
 
-require_relative "routes/inventory.rb"
+# Load helpers before routes
+Dir[File.join(__dir__, "app", "helpers", "*.rb")].sort.each { |f| require f }
+Dir[File.join(__dir__, "app", "models", "*.rb")].sort.each { |f| require f }
+Dir[File.join(__dir__, "app", "services", "**", "*.rb")].sort.each { |f| require f }
 
-class InventoryService < Sinatra::Base
-  register InventoryApp::Routes
+class InventoryApp < Sinatra::Base; end
+
+Dir[File.join(__dir__, "routes", "*.rb")].sort.each { |f| require f }
+
+class InventoryApp
   register Sinatra::ActiveRecordExtension
   configure :development, :production do
     enable :logging
@@ -25,11 +31,14 @@ class InventoryService < Sinatra::Base
     ]
   }
 
-  before do
-    content_type :json
+  get "/" do
+    redirect "/stock"
   end
 
-  get "/health" do
+  # health check
+  get "/healthz" do
+    content_type :json
+    ActiveRecord::Base.connection.execute("SELECT 1")
     {
       service: "inventory_service",
       status: "ok"

@@ -1,0 +1,31 @@
+<div class="page-head">
+  <h1>Pick order #<%= @order.order_id %></h1>
+  <a href="/fulfillment/<%= @order.id %>" class="btn">← Order</a>
+</div>
+
+<% if @picks.empty? %>
+  <p class="muted">No remaining allocations to pick.</p>
+<% else %>
+  <% @picks.each do |location, allocations| %>
+    <div class="pick-bin">
+      <h2>Bin <span class="bin-code"><%= h(location.code) %></span></h2>
+      <% allocations.each do |alloc| %>
+        <div class="pick-line">
+          <div class="pick-info">
+            <strong><%= h(alloc.fulfillment_line.item.sku) %></strong>
+            <%= h(alloc.fulfillment_line.item.name) %><br>
+            <span class="muted">Allocated: <%= alloc.quantity %></span>
+          </div>
+          <form method="post" action="/fulfillment/<%= @order.id %>/pick" class="inline-form">
+            <%= csrf_tag %>
+            <input type="hidden" name="allocation_id" value="<%= alloc.id %>">
+            <input type="text" name="bin_code" placeholder="Scan bin <%= h(location.code) %>" class="scan-input" autofocus required>
+            <input type="number" name="quantity" min="1" max="<%= alloc.quantity %>" value="<%= alloc.quantity %>" class="qty-input">
+            <input type="text" name="user" placeholder="picker" class="input-small">
+            <button type="submit" class="btn btn-primary">Pick</button>
+          </form>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory — <%= h(@warehouse&.name || "Warehouse") %></title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="/css/mobile.css">
+  <script src="/js/scan.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <button class="hamburger" onclick="document.body.classList.toggle('sidebar-open')">
+      <i class="fas fa-bars"></i>
+    </button>
+    <div class="brand">📦 Inventory</div>
+    <div class="warehouse"><%= h(@warehouse&.name || "No warehouse") %></div>
+  </header>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="logo"><i class="fas fa-boxes"></i></span> Inventory
+      </div>
+      <nav class="nav">
+        <%= nav_link "/receiving", "Receiving" %>
+        <%= nav_link "/putaway", "Putaway" %>
+        <%= nav_link "/fulfillment", "Fulfillment" %>
+        <%= nav_link "/dispatch", "Dispatch" %>
+        <%= nav_link "/stock", "Stock" %>
+        <%= nav_link "/items", "Items" %>
+        <%= nav_link "/adjustments/new", "Adjust" %>
+        <%= nav_link "/setup/locations", "Setup" %>
+      </nav>
+      <div class="sidebar-warehouse">
+        Warehouse
+        <strong><%= h(@warehouse&.name || "None") %></strong>
+      </div>
+    </aside>
+
+    <div class="backdrop" onclick="document.body.classList.remove('sidebar-open')"></div>
+
+    <div class="main">
+      <main class="container">
+        <%= erb :"shared/_flash" %>
+        <%= yield %>
+      </main>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var icons = {
+      '/receiving':       'fa-truck-loading',
+      '/putaway':         'fa-clipboard-list',
+      '/fulfillment':     'fa-shopping-cart',
+      '/dispatch':        'fa-shipping-fast',
+      '/stock':           'fa-chart-bar',
+      '/items':           'fa-box',
+      '/adjustments/new': 'fa-balance-scale',
+      '/setup/locations': 'fa-cog'
+    };
+
+    document.querySelectorAll('.sidebar .nav-link').forEach(function (a) {
+      var path = a.getAttribute('href');
+      var cls = icons[path];
+      if (!cls) return;
+
+      var icon = document.createElement('i');
+      icon.className = 'fas ' + cls + ' icon';
+
+      var text = document.createElement('span');
+      text.className = 'nav-label';
+      text.textContent = a.textContent.trim();
+
+      a.textContent = '';
+      a.appendChild(icon);
+      a.appendChild(text);
+    });
+  })();
+</script>
+</body>
+</html>

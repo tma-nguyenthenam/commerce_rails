@@ -9,20 +9,18 @@ class OrderCreatedConsumer < ApplicationConsumer
 
   def process_order(data)
     ActiveRecord::Base.transaction do
-      product = Product.lock.find(data['product_id'])
-      unless product
+      inventory = Inventory.lock.find_by(product_id: data['product_id'])
+      unless inventory
         logger.warn "[inventory] product #{data['product_id']} not found, skip"
         return
       end
 
-      if product.stock < data['quantity']
+      if inventory.stock < data['quantity']
         logger.warn "[inventory] insufficient stock for product #{data['product_id']}"
         return
       end
 
-      updated = Product.where(id: data['product_id'])
-                       .where("stock >= ?", data['quantity'])
-                       .update_all(["stock = stock - ?, updated_at = ?", data['quantity'], Time.current])
+      inventory.decrement!(:stock, data['quantity'])
       logger.info "[inventory] order #{data['order_id']} deducted #{data['quantity']} of product #{data['product_id']}"
     end
   end

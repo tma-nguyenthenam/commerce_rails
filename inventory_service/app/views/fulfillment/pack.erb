@@ -1,0 +1,79 @@
+<div class="page-head">
+  <h1>Pack order #<%= @order.order_id %></h1>
+  <a href="/fulfillment/<%= @order.id %>" class="btn">← Order</a>
+</div>
+
+<% remaining = @lines.sum { |l| l.quantity_picked - l.quantity_packed } %>
+<p>
+  Picked remaining to pack: <strong><%= remaining %></strong>
+</p>
+
+<h2>Packages</h2>
+<% if @packages.empty? %>
+  <p class="muted">No packages yet.</p>
+<% else %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>#</th><th>Dimensions</th><th>Weight</th><th>Items</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @packages.each do |p| %>
+        <tr>
+          <td><strong><%= p.package_number %></strong></td>
+          <td><%= [p.length_mm, p.width_mm, p.height_mm].compact.join(" × ") %> mm</td>
+          <td><%= p.weight_g %> g</td>
+          <td>
+            <% p.fulfillment_package_items.each do |fpi| %>
+              <div><%= h(fpi.item.sku) %> × <%= fpi.quantity %></div>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<h2>Add package</h2>
+<form method="post" action="/fulfillment/<%= @order.id %>/packages" class="form">
+  <%= csrf_tag %>
+  <div class="grid-3">
+    <div class="field"><label>Length (mm)</label><input type="number" name="length_mm" min="1"></div>
+    <div class="field"><label>Width (mm)</label><input type="number" name="width_mm" min="1"></div>
+    <div class="field"><label>Height (mm)</label><input type="number" name="height_mm" min="1"></div>
+    <div class="field"><label>Weight (g)</label><input type="number" name="weight_g" min="1"></div>
+  </div>
+
+  <table class="table">
+    <thead>
+      <tr><th>Item</th><th>Remaining picked</th><th>Quantity to pack</th></tr>
+    </thead>
+    <tbody>
+      <% @lines.each_with_index do |line, i| %>
+        <% line_remaining = line.quantity_picked - line.quantity_packed %>
+        <tr>
+          <td><%= h(line.item.sku) %> — <%= h(line.item.name) %></td>
+          <td><%= line_remaining %></td>
+          <td>
+            <input type="hidden" name="items[<%= i %>][item_id]" value="<%= line.item_id %>">
+            <input type="number" name="items[<%= i %>][quantity]"
+                   min="0" max="<%= line_remaining %>" value="<%= line_remaining %>" class="qty-input">
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <input type="text" name="user" placeholder="packer" class="input-small">
+  <button type="submit" class="btn btn-primary">Add package</button>
+</form>
+
+<% if @packages.any? %>
+  <div class="actions">
+    <form method="post" action="/fulfillment/<%= @order.id %>/complete_packing" class="inline-form">
+      <%= csrf_tag %>
+      <button type="submit" class="btn btn-primary">Complete packing & mark ready to ship</button>
+    </form>
+  </div>
+<% end %>

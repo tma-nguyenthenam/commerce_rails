@@ -1,0 +1,71 @@
+<div class="page-head">
+  <h1><%= h(@shipment.reference) %></h1>
+  <a href="/receiving" class="btn">← Back</a>
+</div>
+
+<div class="card">
+  <div class="card-row"><span>Supplier</span><strong><%= h(@shipment.supplier_name) %></strong></div>
+  <div class="card-row"><span>Status</span><%= status_badge(@shipment.status) %></div>
+  <div class="card-row"><span>Expected</span><%= format_time(@shipment.expected_at) %></div>
+  <% if @shipment.notes.present? %>
+    <div class="card-row"><span>Notes</span><%= h(@shipment.notes) %></div>
+  <% end %>
+</div>
+
+<h2>Lines</h2>
+<table class="table">
+  <thead>
+    <tr>
+      <th>SKU</th><th>Item</th>
+      <th class="num">Expected</th><th class="num">Received</th>
+      <th class="num">Damaged</th><th class="num">Remaining</th>
+      <th>Receive</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @lines.each do |line| %>
+      <tr class="<%= 'row-done' if line.remaining.zero? %>">
+        <td><strong><%= h(line.item.sku) %></strong></td>
+        <td><%= h(line.item.name) %></td>
+        <td class="num"><%= line.expected_quantity %></td>
+        <td class="num"><%= line.received_quantity %></td>
+        <td class="num"><%= line.damaged_quantity %></td>
+        <td class="num"><strong><%= line.remaining %></strong></td>
+        <td>
+          <% if line.remaining.positive? && %w[expected receiving].include?(@shipment.status) %>
+            <form method="post" action="/receiving/<%= h(@shipment.reference) %>/receive" class="inline-form">
+              <%= csrf_tag %>
+              <input type="hidden" name="line_id" value="<%= line.id %>">
+              <label class="inline-label">Good
+                <input type="number" min="0" max="<%= line.remaining %>" name="good_quantity" value="<%= line.remaining %>" class="qty-input">
+              </label>
+              <label class="inline-label">Dmg
+                <input type="number" min="0" max="<%= line.remaining %>" name="damaged_quantity" value="0" class="qty-input">
+              </label>
+              <button type="submit" class="btn btn-small btn-primary">Receive</button>
+            </form>
+          <% else %>
+            <span class="muted">—</span>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<div class="actions">
+  <% if %w[expected receiving].include?(@shipment.status) %>
+    <% if @shipment.inbound_lines.all? { |l| l.remaining.zero? } %>
+      <form method="post" action="/receiving/<%= h(@shipment.reference) %>/mark_received" class="inline-form">
+        <%= csrf_tag %>
+        <button type="submit" class="btn btn-primary">Mark received</button>
+      </form>
+    <% end %>
+
+    <form method="post" action="/receiving/<%= h(@shipment.reference) %>/close" class="inline-form">
+      <%= csrf_tag %>
+      <input type="text" name="short_received_note" placeholder="Short-received note (if closing short)" class="input-wide">
+      <button type="submit" class="btn">Close shipment</button>
+    </form>
+  <% end %>
+</div>

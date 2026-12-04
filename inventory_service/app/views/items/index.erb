@@ -1,0 +1,34 @@
+<h1>Items</h1>
+
+<form method="get" action="/items" class="inline-form">
+  <input type="search" name="q" value="<%= h(@q) %>" placeholder="Search SKU or name" class="input-wide" autofocus>
+  <button type="submit" class="btn">Search</button>
+</form>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>SKU</th><th>Name</th><th>Unit</th><th>Weight</th>
+      <th>Dimensions</th><th>Status</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @items.each do |item| %>
+      <tr>
+        <td><strong><%= h(item.sku) %></strong></td>
+        <td><%= h(item.name) %></td>
+        <td><%= h(item.unit_of_measure) %></td>
+        <td><%= item.weight_g ? "#{item.weight_g} g" : "—" %></td>
+        <td>
+          <% if item.length_mm && item.width_mm && item.height_mm %>
+            <%= item.length_mm %> × <%= item.width_mm %> × <%= item.height_mm %> mm
+          <% else %>
+            <span class="muted">missing</span>
+          <% end %>
+        </td>
+        <td><%= status_badge(item.status) %></td>
+        <td><a href="/items/<%= h(item.sku) %>/edit" class="btn btn-small">Edit</a></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

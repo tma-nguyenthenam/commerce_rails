@@ -5,8 +5,8 @@ require 'json'
 require 'active_record'
 require 'sinatra/activerecord'
 
-require_relative 'models/base'
-require_relative 'models/product'
+require_relative 'app/models/base'
+require_relative 'app/models/product'
 require_relative 'app/consumers/application_consumer'
 require_relative 'app/consumers/order_created_consumer'
 

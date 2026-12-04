@@ -1,0 +1,48 @@
+<h1>Putaway</h1>
+<p class="muted">Stock currently at the receiving dock.</p>
+
+<% if @dock_balances.empty? %>
+  <p class="muted">Nothing at the receiving dock.</p>
+<% else %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>SKU</th><th>Item</th><th>Status</th>
+        <th class="num">Qty</th><th>Putaway</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @dock_balances.each do |dock| %>
+        <% dock.inventory_balances.where("quantity > 0").each do |bal| %>
+          <tr>
+            <td><strong><%= h(bal.item.sku) %></strong></td>
+            <td><%= h(bal.item.name) %></td>
+            <td><%= status_badge(bal.stock_status) %></td>
+            <td class="num"><%= bal.quantity %></td>
+            <td>
+              <form method="post" action="/putaway" class="inline-form">
+                <%= csrf_tag %>
+                <input type="hidden" name="balance_id" value="<%= bal.id %>">
+                <input type="number" name="quantity" min="1" max="<%= bal.quantity %>" value="<%= bal.quantity %>" class="qty-input">
+                <select name="to_location_id" required>
+                  <option value="">— bin —</option>
+                  <% if bal.stock_status == "damaged" %>
+                    <% @quarantine.each do |q| %>
+                      <option value="<%= q.id %>">QUARANTINE: <%= h(q.code) %></option>
+                    <% end %>
+                  <% else %>
+                    <% @bins.each do |b| %>
+                      <option value="<%= b.id %>"><%= h(b.code) %></option>
+                    <% end %>
+                  <% end %>
+                </select>
+                <input type="text" name="user" placeholder="you" class="input-small">
+                <button type="submit" class="btn btn-small btn-primary">Move</button>
+              </form>
+            </td>
+          </tr>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

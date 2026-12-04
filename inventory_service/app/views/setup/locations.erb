@@ -1,0 +1,51 @@
+<h1>Warehouse setup</h1>
+
+<% if @warehouses.empty? %>
+  <div class="card">
+    <p>No warehouse exists yet. Create one:</p>
+    <form method="post" action="/setup/warehouses" class="form">
+      <%= csrf_tag %>
+      <div class="field"><label>Code</label><input type="text" name="code" required placeholder="WH-HCM"></div>
+      <div class="field"><label>Name</label><input type="text" name="name" required placeholder="Ho Chi Minh warehouse"></div>
+      <button type="submit" class="btn btn-primary">Create warehouse</button>
+    </form>
+  </div>
+<% else %>
+  <% @warehouses.each do |wh| %>
+    <h2><%= h(wh.code) %> — <%= h(wh.name) %></h2>
+    <table class="table">
+      <thead>
+        <tr><th>Code</th><th>Type</th><th>Status</th><th>Parent</th></tr>
+      </thead>
+      <tbody>
+        <% (@locations_by_warehouse[wh.id] || []).each do |loc| %>
+          <tr>
+            <td><strong><%= h(loc.code) %></strong></td>
+            <td><%= h(loc.location_type) %></td>
+            <td><%= status_badge(loc.status) %></td>
+            <td><%= h(loc.parent&.code || "—") %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <h3>Add location to <%= h(wh.code) %></h3>
+    <form method="post" action="/setup/locations" class="inline-form">
+      <%= csrf_tag %>
+      <input type="hidden" name="warehouse_id" value="<%= wh.id %>">
+      <input type="text" name="code" placeholder="Code" required>
+      <select name="location_type" required>
+        <% Location::LOCATION_TYPES.each do |t| %>
+          <option value="<%= t %>"><%= t %></option>
+        <% end %>
+      </select>
+      <select name="parent_id">
+        <option value="">— no parent —</option>
+        <% (@locations_by_warehouse[wh.id] || []).each do |loc| %>
+          <option value="<%= loc.id %>"><%= h(loc.code) %></option>
+        <% end %>
+      </select>
+      <button type="submit" class="btn btn-primary">Add</button>
+    </form>
+  <% end %>
+<% end %>

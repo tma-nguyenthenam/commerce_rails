@@ -1,0 +1,35 @@
+<div class="page-head">
+  <h1>Receiving</h1>
+  <a href="/receiving/new" class="btn btn-primary">+ New inbound</a>
+</div>
+
+<div class="tabs">
+  <a href="/receiving?scope=awaiting" class="tab <%= 'tab-active' if @scope == 'awaiting' %>">Awaiting</a>
+  <a href="/receiving?scope=all" class="tab <%= 'tab-active' if @scope == 'all' %>">All</a>
+  <a href="/receiving?scope=closed" class="tab <%= 'tab-active' if @scope == 'closed' %>">Closed</a>
+</div>
+
+<% if @shipments.empty? %>
+  <p class="muted">No shipments.</p>
+<% else %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Reference</th><th>Supplier</th><th>Status</th>
+        <th>Expected</th><th>Lines</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @shipments.each do |s| %>
+        <tr>
+          <td><strong><%= h(s.reference) %></strong></td>
+          <td><%= h(s.supplier_name) %></td>
+          <td><%= status_badge(s.status) %></td>
+          <td><%= format_time(s.expected_at) %></td>
+          <td><%= s.inbound_lines.size %></td>
+          <td><a href="/receiving/<%= h(s.reference) %>" class="btn btn-small">Open</a></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

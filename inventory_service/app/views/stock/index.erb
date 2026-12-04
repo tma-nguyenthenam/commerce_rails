@@ -1,0 +1,59 @@
+<h1>Stock</h1>
+
+<form method="get" action="/stock" class="inline-form">
+  <input type="search" name="q" value="<%= h(@q) %>" placeholder="Search SKU, name, or bin" class="input-wide" autofocus>
+  <button type="submit" class="btn">Search</button>
+</form>
+
+<h2>Balances</h2>
+<% if @balances.empty? %>
+  <p class="muted">No balances.</p>
+<% else %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>SKU</th><th>Item</th><th>Location</th>
+        <th>Status</th><th class="num">Qty</th><th>Updated</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @balances.each do |b| %>
+        <tr>
+          <td><strong><%= h(b.item.sku) %></strong></td>
+          <td><%= h(b.item.name) %></td>
+          <td><%= h(b.location.code) %> <span class="muted">(<%= h(b.location.location_type) %>)</span></td>
+          <td><%= status_badge(b.stock_status) %></td>
+          <td class="num"><strong><%= b.quantity %></strong></td>
+          <td><%= format_time(b.updated_at) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<h2>Recent movements</h2>
+<% if @movements.empty? %>
+  <p class="muted">No movements yet.</p>
+<% else %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>When</th><th>SKU</th><th>Type</th>
+        <th>From</th><th>To</th><th class="num">Qty</th><th>By</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @movements.each do |m| %>
+        <tr>
+          <td><%= format_time(m.created_at) %></td>
+          <td><%= h(m.item.sku) %></td>
+          <td><%= h(m.movement_type) %></td>
+          <td><%= h(m.from_location&.code || "—") %></td>
+          <td><%= h(m.to_location&.code || "—") %></td>
+          <td class="num"><%= m.quantity %></td>
+          <td><%= h(m.created_by) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

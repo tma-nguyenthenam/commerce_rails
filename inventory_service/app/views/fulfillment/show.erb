@@ -1,0 +1,51 @@
+<div class="page-head">
+  <h1>Order #<%= @order.order_id %></h1>
+  <a href="/fulfillment" class="btn">← Back</a>
+</div>
+
+<div class="card">
+  <div class="card-row"><span>Status</span><%= status_badge(@order.status) %></div>
+  <div class="card-row"><span>Warehouse</span><%= h(@order.warehouse.name) %></div>
+  <div class="card-row"><span>Shipment ref</span><%= h(@order.shipment_ref || "—") %></div>
+  <div class="card-row"><span>Packed at</span><%= format_time(@order.packed_at) %></div>
+  <div class="card-row"><span>Shipped at</span><%= format_time(@order.shipped_at) %></div>
+</div>
+
+<h2>Lines</h2>
+<table class="table">
+  <thead>
+    <tr>
+      <th>SKU</th><th>Item</th>
+      <th class="num">Requested</th><th class="num">Allocated</th>
+      <th class="num">Picked</th><th class="num">Packed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @lines.each do |l| %>
+      <tr>
+        <td><strong><%= h(l.item.sku) %></strong></td>
+        <td><%= h(l.item.name) %></td>
+        <td class="num"><%= l.quantity_requested %></td>
+        <td class="num"><%= l.quantity_allocated %></td>
+        <td class="num"><%= l.quantity_picked %></td>
+        <td class="num"><%= l.quantity_packed %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<div class="actions">
+  <% if %w[allocated picking].include?(@order.status) %>
+    <a href="/fulfillment/<%= @order.id %>/pick" class="btn btn-primary">Go to pick list</a>
+  <% elsif @order.status == "packed" %>
+    <a href="/fulfillment/<%= @order.id %>/pack" class="btn btn-primary">Go to packing</a>
+  <% end %>
+
+  <% if !%w[shipped cancelled].include?(@order.status) %>
+    <form method="post" action="/fulfillment/<%= @order.id %>/cancel" class="inline-form">
+      <%= csrf_tag %>
+      <input type="text" name="user" placeholder="supervisor" class="input-small">
+      <button type="submit" class="btn btn-danger">Cancel & release</button>
+    </form>
+  <% end %>
+</div>

@@ -1,0 +1,71 @@
+<div class="page-head">
+  <h1>New inbound shipment</h1>
+  <a href="/receiving" class="btn">← Back</a>
+</div>
+
+<% if @error %>
+  <div class="flash flash-error"><%= h(@error) %></div>
+<% end %>
+
+<form method="post" action="/receiving" class="form">
+  <%= csrf_tag %>
+  <input type="hidden" name="warehouse_id" value="<%= @warehouse&.id %>">
+
+  <div class="field">
+    <label>PO reference</label>
+    <input type="text" name="reference" value="<%= h(@shipment.reference) %>" required autofocus>
+  </div>
+  <div class="field">
+    <label>Supplier</label>
+    <input type="text" name="supplier_name" value="<%= h(@shipment.supplier_name) %>" required>
+  </div>
+  <div class="field">
+    <label>Expected at</label>
+    <input type="datetime-local" name="expected_at" value="<%= datetime_local(@shipment.expected_at) %>">
+  </div>
+
+  <h3>Lines</h3>
+  <table class="table" id="lines-table">
+    <thead>
+      <tr><th>Item</th><th>Expected qty</th><th></th></tr>
+    </thead>
+    <tbody id="lines-body">
+      <% 3.times do |i| %>
+        <tr class="line-row">
+          <td>
+            <select name="lines[<%= i %>][item_id]">
+              <option value="">— select item —</option>
+              <% @items.each do |item| %>
+                <option value="<%= item.id %>"><%= h(item.sku) %> — <%= h(item.name) %></option>
+              <% end %>
+            </select>
+          </td>
+          <td><input type="number" min="1" name="lines[<%= i %>][expected_quantity]" class="qty-input"></td>
+          <td><button type="button" class="btn btn-small" onclick="this.closest('tr').remove()">×</button></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <div class="field">
+    <label>Notes</label>
+    <textarea name="notes" rows="2"><%= h(@shipment.notes) %></textarea>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Create shipment</button>
+</form>
+
+<script>
+  // Add a new line row
+  document.getElementById('add-line').addEventListener('click', function () {
+    const body = document.getElementById('lines-body');
+    const idx = body.querySelectorAll('.line-row').length;
+    const tpl = document.querySelector('.line-row');
+    const clone = tpl.cloneNode(true);
+    clone.querySelectorAll('input, select').forEach(el => {
+      el.name = el.name.replace(/lines\[\d+\]/, 'lines[' + idx + ']');
+      el.value = '';
+    });
+    body.appendChild(clone);
+  });
+</script>

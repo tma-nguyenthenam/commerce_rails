@@ -1,0 +1,7 @@
+<% flash_msgs = consume_flash %>
+<% if flash_msgs[:notice] %>
+  <div class="flash flash-notice"><%= h(flash_msgs[:notice]) %></div>
+<% end %>
+<% if flash_msgs[:error] %>
+  <div class="flash flash-error"><%= h(flash_msgs[:error]) %></div>
+<% end %>

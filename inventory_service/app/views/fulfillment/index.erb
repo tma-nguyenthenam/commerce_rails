@@ -1,0 +1,55 @@
+<div class="page-head">
+  <h1>Fulfillment</h1>
+</div>
+
+<% if @expired_allocations.positive? %>
+  <div class="flash flash-error">
+    <%= @expired_allocations %> expired allocation(s) awaiting release.
+  </div>
+<% end %>
+
+<div class="tabs">
+  <a href="/fulfillment?scope=open" class="tab <%= 'tab-active' if @scope == 'open' %>">Open</a>
+  <a href="/fulfillment?scope=pending" class="tab <%= 'tab-active' if @scope == 'pending' %>">Pending</a>
+  <a href="/fulfillment?scope=packed" class="tab <%= 'tab-active' if @scope == 'packed' %>">Packed</a>
+  <a href="/fulfillment?scope=shipped" class="tab <%= 'tab-active' if @scope == 'shipped' %>">Shipped</a>
+</div>
+
+<% if @orders.empty? %>
+  <p class="muted">No orders.</p>
+<% else %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Order</th><th>Status</th><th>Lines</th>
+        <th>Created</th><th>Shipment ref</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @orders.each do |o| %>
+        <tr>
+          <td><strong>#<%= o.order_id %></strong></td>
+          <td><%= status_badge(o.status) %></td>
+          <td>
+            <% o.fulfillment_lines.first(3).each do |l| %>
+              <div><%= h(l.item.sku) %> × <%= l.quantity_requested %></div>
+            <% end %>
+            <% if o.fulfillment_lines.size > 3 %>
+              <div class="muted">+ <%= o.fulfillment_lines.size - 3 %> more</div>
+            <% end %>
+          </td>
+          <td><%= format_time(o.created_at) %></td>
+          <td><%= o.shipment_ref ? h(o.shipment_ref.first(8)) : "—" %></td>
+          <td>
+            <a href="/fulfillment/<%= o.id %>" class="btn btn-small">Open</a>
+            <% if %w[allocated picking].include?(o.status) %>
+              <a href="/fulfillment/<%= o.id %>/pick" class="btn btn-small btn-primary">Pick</a>
+            <% elsif o.status == "packed" %>
+              <a href="/fulfillment/<%= o.id %>/pack" class="btn btn-small">Pack</a>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

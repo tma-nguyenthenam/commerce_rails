@@ -1,18 +1,16 @@
-require "json"
-require "active_record"
+# require "json"
+# require "active_record"
 
-require_relative '../models/base'
-require_relative '../models/product'
+# require_relative '../app/models/base'
+# require_relative '../app/models/product'
 
-module InventoryApp
-  module Routes
-    def self.registered(app)
-      app.get "/inventory/:product_id" do
-        status 200
-        product = Product.find(params[:product_id])
-        halt 404, { error: "not found" }.to_json unless product
-        { product_id: product[:id], stock: product[:stock] }.to_json
-      end
-    end
+class InventoryApp
+  get "/inventory/:product_id" do
+    status 200
+    content_type :json
+    inventory = Inventory.find_by(product_id: params[:product_id])
+    halt 404, { error: 'not found' }.to_json unless inventory
+    inventory.to_json
   end
 end
+

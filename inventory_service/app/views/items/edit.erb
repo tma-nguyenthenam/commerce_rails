@@ -1,0 +1,42 @@
+<div class="page-head">
+  <h1><%= h(@item.sku) %></h1>
+  <a href="/items" class="btn">← Items</a>
+</div>
+
+<% if @error %>
+  <div class="flash flash-error"><%= h(@error) %></div>
+<% end %>
+
+<form method="post" action="/items/<%= h(@item.sku) %>" class="form">
+  <%= csrf_tag %>
+  <input type="hidden" name="_method" value="put">
+
+  <div class="field">
+    <label>Name</label>
+    <input type="text" name="name" value="<%= h(@item.name) %>" required>
+  </div>
+  <div class="field">
+    <label>Unit of measure</label>
+    <select name="unit_of_measure">
+      <% Item::UNITS.each do |u| %>
+        <option value="<%= u %>" <%= "selected" if @item.unit_of_measure == u %>><%= u %></option>
+      <% end %>
+    </select>
+  </div>
+  <div class="grid-4">
+    <div class="field"><label>Weight (g)</label><input type="number" name="weight_g" value="<%= @item.weight_g %>" min="1"></div>
+    <div class="field"><label>Length (mm)</label><input type="number" name="length_mm" value="<%= @item.length_mm %>" min="1"></div>
+    <div class="field"><label>Width (mm)</label><input type="number" name="width_mm" value="<%= @item.width_mm %>" min="1"></div>
+    <div class="field"><label>Height (mm)</label><input type="number" name="height_mm" value="<%= @item.height_mm %>" min="1"></div>
+  </div>
+  <div class="field">
+    <label>Status</label>
+    <select name="status">
+      <% Item::STATUSES.each do |s| %>
+        <option value="<%= s %>" <%= "selected" if @item.status == s %>><%= s %></option>
+      <% end %>
+    </select>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Save</button>
+</form>
