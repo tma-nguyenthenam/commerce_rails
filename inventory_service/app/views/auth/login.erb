@@ -1,0 +1,95 @@
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="logo"><i class="fas fa-boxes"></i></span>
+      <h1>Warehouse Login</h1>
+    </div>
+
+    <% if @message %>
+      <div class="flash flash-error"><i class="fas fa-exclamation-circle"></i> <%= Rack::Utils.escape_html(@message) %></div>
+    <% end %>
+
+    <div class="tabs">
+      <a class="tab tab-active" href="#request" onclick="return false;">Request code</a>
+      <a class="tab" href="#verify" onclick="return false;">Enter code</a>
+    </div>
+
+    <form action="/login/send-code" method="post" class="form">
+      <div class="field">
+        <label for="req-username">Username</label>
+        <input id="req-username" name="username" required autocomplete="username">
+      </div>
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-paper-plane"></i> Send code
+      </button>
+    </form>
+
+    <hr class="auth-divider">
+
+    <form action="/login/verify" method="post" class="form" id="verify-form">
+      <div class="field">
+        <label for="ver-username">Username</label>
+        <input id="ver-username" name="username" required autocomplete="username">
+      </div>
+
+      <div class="field">
+        <label>Code from email</label>
+        <div class="otp" id="otp">
+          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" required>
+          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" required>
+          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" required>
+          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" required>
+          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" required>
+          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" required>
+        </div>
+        <input type="hidden" name="code" id="code" autocomplete="one-time-code">
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-sign-in-alt"></i> Log in
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var box = document.getElementById('otp');
+    var hidden = document.getElementById('code');
+    var inputs = [].slice.call(box.querySelectorAll('input'));
+
+    function sync() {
+      hidden.value = inputs.map(function (i) { return i.value; }).join('');
+    }
+
+    inputs.forEach(function (input, idx) {
+      input.addEventListener('input', function () {
+        input.value = input.value.replace(/\D/g, '').slice(0, 1);
+        if (input.value && idx < inputs.length - 1) inputs[idx + 1].focus();
+        sync();
+      });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Backspace' && !input.value && idx > 0) {
+          inputs[idx - 1].focus();
+          inputs[idx - 1].value = '';
+          sync();
+        }
+        if (e.key === 'ArrowLeft' && idx > 0) inputs[idx - 1].focus();
+        if (e.key === 'ArrowRight' && idx < inputs.length - 1) inputs[idx + 1].focus();
+      });
+      input.addEventListener('paste', function (e) {
+        e.preventDefault();
+        var digits = (e.clipboardData.getData('text').match(/\d/g) || []).slice(0, inputs.length);
+        inputs.forEach(function (cell, i) { cell.value = digits[i] || ''; });
+        inputs[Math.min(digits.length, inputs.length - 1)].focus();
+        sync();
+      });
+    });
+
+    document.getElementById('verify-form').addEventListener('submit', sync);
+  })();
+</script>
+
+<form action="/logout" method="post">
+  <button type="submit">Log out</button>
+</form>

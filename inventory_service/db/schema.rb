@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_073527) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_034819) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -210,6 +210,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_073527) do
     t.index ["to_location_id"], name: "index_stock_movements_on_to_location_id"
     t.check_constraint "movement_type::text = ANY (ARRAY['opening_balance'::character varying, 'receipt'::character varying, 'putaway'::character varying, 'allocate'::character varying, 'deallocate'::character varying, 'pick'::character varying, 'pack'::character varying, 'ship'::character varying, 'transfer'::character varying, 'damage'::character varying, 'return'::character varying, 'quarantine'::character varying]::text[])", name: "movements_type_valid"
     t.check_constraint "quantity > 0", name: "movements_quantity_positive"
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.string "email", null: false
+    t.string "username", null: false
+    t.string "password"
+    t.string "display_name"
+    t.string "avatar"
+    t.string "role", null: false
+    t.boolean "is_active", default: true
+    t.datetime "last_login"
+    t.string "token"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["username"], name: "index_users_on_username", unique: true
   end
 
   create_table "warehouses", force: :cascade do |t|

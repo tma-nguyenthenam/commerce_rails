@@ -69,7 +69,7 @@ class InventoryApp
         line: line,
         good_quantity: good,
         damaged_quantity: damaged,
-        user: params[:user].presence || "warehouse"
+        user: params[:user].presence || session[:username]
       ).call
       flash_now :notice, "Received #{good} good / #{damaged} damaged of #{line.item.sku}"
     rescue Inventory::ReceiveStock::Error => e
