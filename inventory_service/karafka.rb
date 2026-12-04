@@ -35,5 +35,8 @@ class KarafkaApp < Karafka::App
     topic 'order.created' do
       consumer OrderCreatedConsumer
     end
+    topic 'products.initial_sync' do
+      consumer ProductsInitialSyncConsumer
+    end
   end
 end
