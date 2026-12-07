@@ -13,42 +13,41 @@
       <a class="tab tab-active" href="#request" onclick="return false;">Request code</a>
       <a class="tab" href="#verify" onclick="return false;">Enter code</a>
     </div>
-
-    <form action="/login/send-code" method="post" class="form">
-      <div class="field">
-        <label for="req-username">Username</label>
-        <input id="req-username" name="username" required autocomplete="username">
-      </div>
-      <button type="submit" class="btn btn-primary">
-        <i class="fas fa-paper-plane"></i> Send code
-      </button>
-    </form>
-
-    <hr class="auth-divider">
-
-    <form action="/login/verify" method="post" class="form" id="verify-form">
-      <div class="field">
-        <label for="ver-username">Username</label>
-        <input id="ver-username" name="username" required autocomplete="username">
-      </div>
-
-      <div class="field">
-        <label>Code from email</label>
-        <div class="otp" id="otp">
-          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" required>
-          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" required>
-          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" required>
-          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" required>
-          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" required>
-          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" required>
+    <% if @step == "verify-code" && !@username.empty? %>
+      <form action="/login/verify" method="post" class="form" id="verify-form">
+        <div class="field">
+          <label for="ver-username">Username</label>
+          <input id="ver-username" name="username" required autocomplete="username" value="<%= Rack::Utils.escape_html(@username.to_s) %>">
         </div>
-        <input type="hidden" name="code" id="code" autocomplete="one-time-code">
-      </div>
 
-      <button type="submit" class="btn btn-primary">
-        <i class="fas fa-sign-in-alt"></i> Log in
-      </button>
-    </form>
+        <div class="field">
+          <label>Code from email</label>
+          <div class="otp" id="otp">
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" required>
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" required>
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" required>
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" required>
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" required>
+            <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" required>
+          </div>
+          <input type="hidden" name="code" id="code" autocomplete="one-time-code">
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-sign-in-alt"></i> Log in
+        </button>
+      </form>
+    <% else %>
+      <form action="/login/send-code" method="post" class="form">
+        <div class="field">
+          <label for="req-username">Username</label>
+          <input id="req-username" name="username" required autocomplete="username">
+        </div>
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-paper-plane"></i> Send code
+        </button>
+      </form>
+    <% end %>
   </div>
 </div>
 

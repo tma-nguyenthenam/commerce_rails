@@ -735,12 +735,6 @@ textarea:focus {
   font-size: 20px;
 }
 
-.auth-divider {
-  border: none;
-  border-top: 1px solid var(--border);
-  margin: 24px 0;
-}
-
 .auth-card .form {
   max-width: none;
 }

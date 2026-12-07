@@ -17,8 +17,4 @@ class ProductsInitialSyncConsumer < ApplicationConsumer
     # Mark batch as processed
     mark_as_consumed!
   end
-
-  # Configure batch size
-  config.batch_consuming = true
-  config.batch_size = 100
 end

@@ -9,12 +9,16 @@ class InventoryApp < Sinatra::Base
 
   get "/login" do
     @message = session.delete(:login_message)
-    erb :"auth/login"
+    @step = params[:step]
+    @username = session[:login_username] if @step == "verify-code"
+
+    erb :"auth/login", :layout => :auth_layout
   end
 
   # POST /login/send-code
   post "/login/send-code" do
     username = params[:username].to_s.strip
+    session[:login_username] = username
     user = User.find_by(username: username)
 
     # Keep the response generic so it doesn't reveal whether the account exists.
@@ -40,7 +44,7 @@ class InventoryApp < Sinatra::Base
       session.delete(:otp_user_id)
     end
 
-    redirect "/login"
+    redirect "/login?step=verify-code"
   end
 
   # POST /login/verify

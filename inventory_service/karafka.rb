@@ -9,6 +9,7 @@ require_relative 'app/models/base'
 require_relative 'app/models/product'
 require_relative 'app/consumers/application_consumer'
 require_relative 'app/consumers/order_created_consumer'
+require_relative 'app/consumers/products_initial_sync_consumer'
 
 class KarafkaApp < Karafka::App
   setup do |config|
@@ -35,7 +36,7 @@ class KarafkaApp < Karafka::App
     topic 'order.created' do
       consumer OrderCreatedConsumer
     end
-    topic 'products.initial_sync' do
+    topic 'products.initial-sync' do
       consumer ProductsInitialSyncConsumer
     end
   end
