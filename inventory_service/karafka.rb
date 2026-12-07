@@ -5,11 +5,8 @@ require 'json'
 require 'active_record'
 require 'sinatra/activerecord'
 
-require_relative 'app/models/base'
-require_relative 'app/models/product'
-require_relative 'app/consumers/application_consumer'
-require_relative 'app/consumers/order_created_consumer'
-require_relative 'app/consumers/products_initial_sync_consumer'
+Dir[File.join(__dir__, "app", "models", "*.rb")].sort.each { |f| require f }
+Dir[File.join(__dir__, "app", "consumers", "*.rb")].sort.each { |f| require f }
 
 class KarafkaApp < Karafka::App
   setup do |config|

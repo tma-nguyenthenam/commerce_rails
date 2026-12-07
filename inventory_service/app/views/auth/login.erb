@@ -10,8 +10,8 @@
     <% end %>
 
     <div class="tabs">
-      <a class="tab tab-active" href="#request" onclick="return false;">Request code</a>
-      <a class="tab" href="#verify" onclick="return false;">Enter code</a>
+      <a class="tab<%= @step == 'request-code' ? ' tab-active' : '' %>" href="#request" onclick="return false;">Request code</a>
+      <a class="tab<%= @step == 'verify-code' ? ' tab-active' : '' %>" href="#verify" onclick="return false;">Enter code</a>
     </div>
     <% if @step == "verify-code" && !@username.empty? %>
       <form action="/login/verify" method="post" class="form" id="verify-form">

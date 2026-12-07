@@ -9,7 +9,7 @@ class InventoryApp < Sinatra::Base
 
   get "/login" do
     @message = session.delete(:login_message)
-    @step = params[:step]
+    @step = params[:step].presence || 'request-code'
     @username = session[:login_username] if @step == "verify-code"
 
     erb :"auth/login", :layout => :auth_layout
