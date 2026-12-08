@@ -13,6 +13,17 @@ class InventoryApp < Sinatra::Base
   before do
     @warehouse = Warehouse.find_by(active: true) || Warehouse.first
     @current_path = request.path_info
+    login_route = @current_path == "/login" || @current_path.start_with?("/login/")
+    unless login_route
+      user_id = session[:user_id]
+      redirect "/login" unless user_id
+  
+      @user = User.find_by(id: user_id)
+      unless @user
+        session.clear
+        redirect "/login"
+      end
+    end
   end
 
   not_found do

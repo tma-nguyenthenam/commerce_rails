@@ -42,4 +42,12 @@ class InventoryApp
     end
     redirect "/setup/locations"
   end
+
+  get "/api/warehouses" do
+    content_type :json
+    @warehouses = Warehouse.order(:code).all
+    {
+      warehouses: @warehouses
+    }.to_json
+  end
 end

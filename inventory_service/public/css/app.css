@@ -132,19 +132,110 @@ body {
 }
 
 .sidebar-warehouse {
-  padding: 14px 20px;
+  padding: 8px;
+}
+
+.user-btn {
+  padding: 12px 16px;
   font-size: 12px;
   color: #94a3b8;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  background-color: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  text-align: left;
+  width: 100%;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.user-btn:hover {
+  background-color: var(--sidebar-hover);
+}
+
+.user-btn .avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 24%;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
 }
 
 .sidebar-warehouse strong {
   display: block;
   color: #e2e8f0;
   font-size: 13px;
+}
+
+.user-menu {
+  width: 254px;
+}
+
+.menu-warehouse-name {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  color: var(--muted);
+}
+
+.warehouse-search {
+  border: none;
+  outline: none;
+  background-color: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 500;
+}
+
+.warehouse-search:focus {
+  box-shadow: none;
+}
+
+.menu-hr {
+  width: 100%;
+  height: 1px;
+  background-color: var(--muted);
+}
+
+.warehouse-submenu-header {
+  display: flex;
+  justify-content: space-between;
+  padding-top: .5rem;
+}
+
+.warehouse-submenu-subtitle {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.add-warehouse-btn {
+  background: none;
+  border: none;
+  outline: none;
+  font-size: .8em;
+}
+
+.warehouse-status {
+  color: var(--muted);
+}
+
+.warehouse-list {
+  list-style-type: none;
+  padding-left: 0;
 }
 
 /* ---------- Topbar (mobile only) ---------- */
@@ -783,5 +874,145 @@ textarea:focus {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+}
+
+
+/* ---------- Dropdown menu ---------- */
+
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-toggle {
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+}
+
+.dropdown-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  min-width: 160px;
+  padding: 0.35rem;
+  margin: 0;
+  list-style: none;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transform-origin: bottom;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease,
+    visibility 0s linear 180ms;
+}
+
+.dropdown-menu.open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition-delay: 0s;
+}
+
+.dropdown-menu .menu-item {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  color: #222;
+  text-decoration: none;
+  border-radius: 10px;
+  font-weight: 500;
+  font-size: 14px;
+  gap: 10px;
+  display: flex;
+  align-items: center;
+}
+
+button.menu-item {
+  background: none;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: inherit;
+  width: 100%;
+  text-align: left;
+}
+
+.dropdown-menu .menu-item:hover,
+.dropdown-menu .menu-item:focus {
+  background: #f1f1f1;
+}
+
+.has-submenu {
+  position: relative;
+}
+
+.has-submenu > a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.arrow {
+  font-size: .8em;
+}
+
+.submenu {
+  position: absolute;
+  bottom: 0;
+  left: 100%;
+  min-width: 160px;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(8px);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease,
+    visibility 0s linear 180ms;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.has-submenu:hover > .submenu,
+.has-submenu:focus-within > .submenu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+  transition-delay: 0s;
+}
+
+.submenu a {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  color: #222;
+  text-decoration: none;
+  border-radius: 5px;
+}
+
+.submenu a:hover,
+.submenu a:focus {
+  background: #f1f1f1;
+}
+
+.visually-hidden {
+  visibility: hidden;
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropdown-menu {
+    transition: none;
   }
 }

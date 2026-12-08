@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Inventory – <%= h(@warehouse&.name || "Warehouse") %></title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-  <link rel="stylesheet" href="/css/mobile.css">
+  <link rel="stylesheet" href="/css/app.css">
   <script src="/js/scan.js" defer></script>
+  <script src="/js/app.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -33,8 +34,16 @@
         <%= nav_link "/setup/locations", "Setup" %>
       </nav>
       <div class="sidebar-warehouse">
-        Warehouse
-        <strong><%= h(@warehouse&.name || "None") %></strong>
+        <div class="dropdown" data-component="user-menu-dropdown" data-menu='{"warehouse":"<%= h(@warehouse&.name || "None") %>","logoutHref":"/logout","warehousesApiUrl":"/api/warehouses"}'>
+          <button type="button" class="user-btn dropdown-toggle" aria-expanded="false" aria-controls="menu">
+            <div class="avatar"><%= h(generate_avatar_initial(@user&.display_name || @user&.username)) %></div>
+            <div class="warehouse-name">
+              <strong><%= h(@user&.display_name || @user&.username) %></strong>
+              <span><%= h(@warehouse&.name || "None") %></span>
+            </div>
+          </button>
+          <ul class="dropdown-menu user-menu" id="menu"></ul>
+        </div>
       </div>
     </aside>
 
