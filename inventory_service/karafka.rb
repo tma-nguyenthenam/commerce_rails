@@ -36,5 +36,8 @@ class KarafkaApp < Karafka::App
     topic 'products.initial-sync' do
       consumer ProductsInitialSyncConsumer
     end
+    topic 'mailer.login-code' do
+      consumer SendLoginCodeConsumer
+    end
   end
 end

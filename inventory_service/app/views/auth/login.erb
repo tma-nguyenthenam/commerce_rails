@@ -53,9 +53,11 @@
 
 <script>
   (function () {
+    <% if @step == "verify-code" && !@username.empty? %>
     var box = document.getElementById('otp');
     var hidden = document.getElementById('code');
     var inputs = [].slice.call(box.querySelectorAll('input'));
+    const verifyForm = document.getElementById('verify-form');
 
     function sync() {
       hidden.value = inputs.map(function (i) { return i.value; }).join('');
@@ -86,5 +88,6 @@
     });
 
     document.getElementById('verify-form').addEventListener('submit', sync);
+    <% end %>
   })();
 </script>

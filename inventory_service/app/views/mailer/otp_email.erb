@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>Your verification code</title>
+  </head>
+  <body style="margin:0; padding:0; background-color:#f4f5f7; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f5f7; padding:32px 0;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px; background-color:#ffffff; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+            <!-- Header -->
+            <tr>
+              <td style="padding:32px 40px 0 40px; text-align:center;">
+                <span style="font-size:20px; font-weight:700; color:#111827;">Inventory</span>
+              </td>
+            </tr>
+
+            <!-- Body -->
+            <tr>
+              <td style="padding:24px 40px 40px 40px;">
+                <h1 style="margin:0 0 16px 0; font-size:22px; color:#111827; font-weight:600;">Enter this code to login</h1>
+
+                <p style="margin:0 0 24px 0; font-size:15px; line-height:1.6; color:#4b5563;">
+                  Hi <strong style="color:#111827;"><%= username %></strong>,
+                </p>
+
+                <p style="margin:0 0 24px 0; font-size:15px; line-height:1.6; color:#4b5563;">
+                  Your login code is:
+                </p>
+
+                <!-- OTP Code -->
+                <div style="text-align:center; margin:0 0 24px 0;">
+                  <span style="display:inline-block; padding:14px 32px; background-color:#f3f4f6; border:1px solid #e5e7eb; border-radius:10px; font-size:32px; font-weight:700; letter-spacing:8px; color:#111827; font-family:'SF Mono', 'Menlo', 'Consolas', monospace;">
+                    <%= code %>
+                  </span>
+                </div>
+
+                <p style="margin:0 0 24px 0; font-size:14px; line-height:1.6; color:#6b7280;">
+                  This code expires in <strong style="color:#111827;">10 minutes</strong>.
+                  If you didn't request it, you can safely ignore this email.
+                </p>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td style="padding:0 40px 32px 40px; border-top:1px solid #f3f4f6;">
+                <p style="margin:24px 0 0 0; font-size:12px; line-height:1.6; color:#9ca3af; text-align:center;">
+                  Sent by Inventory · You received this because an account is registered with this email.
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -1,5 +1,6 @@
 require "digest"
 require "openssl"
+require_relative "../karafka"
 
 class InventoryApp < Sinatra::Base
   # Demo-only, in-memory OTP storage. It is lost on restart and won't be shared
@@ -39,7 +40,12 @@ class InventoryApp < Sinatra::Base
       session[:otp_user_id] = user.id
 
       # Development simulation only. Don't log authentication codes in production.
-      warn "[DEV OTP] username=#{user.username} code=#{code}"
+      # warn "[DEV OTP] username=#{user.username} code=#{code}"
+
+      Karafka.producer.produce_async(
+        topic: 'mailer.login-code',
+        payload: { user: user, code: code }.to_json
+      )
     else
       session.delete(:otp_user_id)
     end
@@ -83,10 +89,12 @@ class InventoryApp < Sinatra::Base
       session.clear
       session[:user_id] = user.id
       session[:username] = user.username
+      user.last_login = Time.now.iso8601
+      user.save
       redirect "/"
     else
       session[:login_message] = "Invalid or expired code. Please request a new one."
-      redirect "/login"
+      redirect "/login?step=verify-code"
     end
   end
 

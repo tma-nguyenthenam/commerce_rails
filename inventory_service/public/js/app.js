@@ -208,6 +208,11 @@ class WarehouseSubmenu {
     this.trigger?.setAttribute("aria-expanded", String(isOpen));
   }
 
+  async refresh() {
+    this.isCached = false;
+    await this.loadWarehouses();
+  }
+
   addOpenCloseListeners() {
     // Open on hover.
     this.root.addEventListener("pointerenter", () => {
@@ -257,6 +262,113 @@ class WarehouseSubmenu {
   }
 }
 
+
+class WarehouseModal {
+  constructor({ url, onCreated = () => {} }) {
+    this.url = url;
+    this.onCreated = onCreated;
+    this.modal = document.querySelector(".modal");
+    this.render();
+    this.dialog = document.querySelector("#warehouse-modal");
+    this.form = document.querySelector("#warehouse-form");
+    this.error = document.querySelector("#warehouse-error");
+    this.submitButton = this.form.querySelector('[type="submit"]');
+
+    this.form.addEventListener("submit", (event) => this.submit(event));
+    this.dialog.querySelector(".warehouse-modal__close")
+      .addEventListener("click", () => this.close());
+    this.dialog.querySelector(".warehouse-modal__cancel")
+      .addEventListener("click", () => this.close());
+
+    // Clicking the backdrop closes the dialog.
+    this.dialog.addEventListener("click", (event) => {
+      if (event.target === this.dialog) this.close();
+    });
+  }
+
+  render() {
+    this.modal.innerHTML = this.markup();
+  }
+
+  markup() {
+    return `
+      <dialog id="warehouse-modal" class="warehouse-modal" aria-labelledby="warehouse-modal-title">
+        <form id="warehouse-form">
+          <header class="warehouse-modal__header">
+            <h2 id="warehouse-modal-title">Add warehouse</h2>
+            <button type="button" class="warehouse-modal__close" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><title>close</title><path fill="currentColor" d="M6.4 19L5 17.6l5.6-5.6L5 6.4L6.4 5l5.6 5.6L17.6 5L19 6.4L13.4 12l5.6 5.6l-1.4 1.4l-5.6-5.6z"/></svg></button>
+          </header>
+
+          <label for="warehouse-code">Code</label>
+          <input id="warehouse-code" name="code" required maxlength="50">
+
+          <label for="warehouse-name">Name</label>
+          <input id="warehouse-name" name="name" required maxlength="150">
+
+          <p id="warehouse-error" class="warehouse-modal__error" role="alert" hidden></p>
+
+          <footer class="warehouse-modal__footer">
+            <button type="button" class="btn warehouse-modal__cancel">Cancel</button>
+            <button type="submit" class="btn btn-primary warehouse-modal__submit">Add warehouse</button>
+          </footer>
+        </form>
+      </dialog>
+    `;
+  }
+
+  open() {
+    this.error.hidden = true;
+    this.error.textContent = "";
+    this.dialog.showModal();
+    this.form.querySelector('[name="code"]').focus();
+  }
+
+  close() {
+    this.dialog.close();
+  }
+
+  async submit(event) {
+    event.preventDefault();
+    this.error.hidden = true;
+    this.submitButton.disabled = true;
+
+    const formData = new FormData(this.form);
+    const warehouse = Object.fromEntries(formData.entries());
+
+    try {
+      const response = await fetch(this.url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        credentials: "same-origin",
+        body: JSON.stringify({ warehouse })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error((result.errors || ["Could not add warehouse"]).join(", "));
+      }
+
+      this.form.reset();
+      this.close();
+      this.onCreated(result.warehouse);
+
+      // Other UI components can listen for this to refresh their warehouse list.
+      window.dispatchEvent(
+        new CustomEvent("warehouse:created", { detail: result.warehouse })
+      );
+    } catch (error) {
+      this.error.textContent = error.message || "Could not add warehouse.";
+      this.error.hidden = false;
+    } finally {
+      this.submitButton.disabled = false;
+    }
+  }
+}
+
 class UserMenuDropdownComponent extends BaseComponent {
   init() {
     this.data = JSON.parse(this.container.dataset.menu) || {};
@@ -265,13 +377,18 @@ class UserMenuDropdownComponent extends BaseComponent {
     this.menu = this.dropdown.querySelector(".dropdown-menu");
     this.warehouseSubmenu = new WarehouseSubmenu();
 
+    this.warehouseModal = new WarehouseModal({
+      url: this.data.warehousesApiUrl,
+      onCreated: (warehouse) => {
+        this.warehouseSubmenu.refresh()
+      }
+    });
+
     this.render((root) => {
       const warehouseSubmenu = new WarehouseSubmenu({
         root: root,
         url: this.data.warehousesApiUrl,
-        onAddWarehouse() {
-          console.log("Add warehouse clicked");
-        }
+        onAddWarehouse: () => this.warehouseModal.open()
       });
       warehouseSubmenu.init();
     });
@@ -300,7 +417,7 @@ class UserMenuDropdownComponent extends BaseComponent {
   }
 
   addEventListeners() {
-    this.container.addEventListener("click", (event) => {
+    document.addEventListener("click", (event) => {
       if (!this.dropdown.contains(event.target)) {
         this.setOpen(false);
       }
@@ -310,13 +427,7 @@ class UserMenuDropdownComponent extends BaseComponent {
       this.setOpen(this.toggle.getAttribute("aria-expanded") !== "true");
     });
 
-    this.container.addEventListener("click", (event) => {
-      if (!this.dropdown.contains(event.target)) {
-        this.setOpen(false);
-      }
-    });
-
-    this.container.addEventListener("keydown", (event) => {
+    document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && this.menu.classList.contains("open")) {
         this.setOpen(false);
         this.toggle.focus();

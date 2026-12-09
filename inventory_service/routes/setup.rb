@@ -50,4 +50,27 @@ class InventoryApp
       warehouses: @warehouses
     }.to_json
   end
+
+  post "/api/warehouses" do
+    content_type :json
+  
+    payload = JSON.parse(request.body.read)
+    attrs = payload["warehouse"] || payload
+  
+    warehouse = Warehouse.new(
+      code: attrs["code"],
+      name: attrs["name"]
+    )
+  
+    if warehouse.save
+      status 201
+      { warehouse: warehouse.as_json(only: %i[id code name]) }.to_json
+    else
+      status 422
+      { errors: warehouse.errors.full_messages }.to_json
+    end
+  rescue JSON::ParserError
+    status 400
+    { errors: ["Invalid JSON"] }.to_json
+  end
 end
