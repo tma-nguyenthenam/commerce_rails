@@ -6,6 +6,7 @@ class InventoryApp < Sinatra::Base
 
   enable :sessions
   set :session_secret, ENV.fetch("SESSION_SECRET", "dev-secret-change-me")
+  set :logger, AppLogger.logger
 
   helpers ViewHelpers
   helpers FlashHelpers

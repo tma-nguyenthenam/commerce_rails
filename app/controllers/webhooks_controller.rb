@@ -12,6 +12,14 @@ class WebhooksController < ApplicationController
       event_id: params[:event_id], order_id: params[:order_id], status: params[:status]
     )
 
+    if result.order.status == 'paid'
+      @order = Order.includes(:user, items: :product).find(result.order.id)
+      Karafka.producer.produce_async(
+        topic: 'order.placed',
+        payload: { order: @order, user: @order.user, order_items: @order.items }.to_json
+      )
+    end
+
     if result.success?
       render json: { ok: true, duplicate: result.replayed? }
     else

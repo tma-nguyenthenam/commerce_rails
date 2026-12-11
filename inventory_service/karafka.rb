@@ -42,5 +42,8 @@ class KarafkaApp < Karafka::App
     topic 'products.changed' do
       consumer ProductChangedConsumer
     end
+    topic 'order.placed' do
+      consumer OrderPlacedConsumer
+    end
   end
 end

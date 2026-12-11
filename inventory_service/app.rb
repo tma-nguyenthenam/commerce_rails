@@ -3,6 +3,7 @@ require "sinatra/base"
 require 'sinatra/activerecord'
 require "json"
 
+require_relative 'lib/app_logger'
 # Load helpers before routes
 Dir[File.join(__dir__, "app", "helpers", "*.rb")].sort.each { |f| require f }
 Dir[File.join(__dir__, "app", "models", "*.rb")].sort.each { |f| require f }

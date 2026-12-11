@@ -118,6 +118,20 @@ class InventoryApp
     redirect "/fulfillment/#{order.id}"
   end
 
+  get "/fulfillment/:id/update_allocate" do
+    # verify_csrf!
+    fulfillment_order = FulfillmentOrder.find(params[:id])
+    begin
+      Inventory::Allocate.new(
+        fulfillment_order: fulfillment_order
+      ).call
+      flash_now :notice, "Order has been allocated"
+    rescue StandardError => e
+      flash_now :error, e.message
+    end
+    redirect "/fulfillment/#{fulfillment_order.id}"
+  end
+
   private
 
   def parse_package_items(raw)

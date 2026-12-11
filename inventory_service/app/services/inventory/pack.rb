@@ -1,3 +1,5 @@
+require 'securerandom'
+
 module Inventory
   class Pack
     class Error < StandardError; end
@@ -84,10 +86,15 @@ module Inventory
             quantity: qty
           )
 
+          allocation = line.allocations
+                 .where(status: "picked")
+                 .first
+          location_id = allocation.balance.location_id
+
           StockMovement.create!(
             item_id: line.item_id,
-            from_location_id: nil,
-            to_location_id: nil,
+            from_location_id: location_id,
+            to_location_id: location_id,
             from_status: "allocated",
             to_status: "allocated",
             quantity: qty,
@@ -113,6 +120,7 @@ module Inventory
         validate_complete_packing!
 
         order.mark_packed!
+        order.mark_ready_to_ship!(shipment_ref: SecureRandom.uuid )
 
         # The route publishes fulfillment.ready_to_ship after this returns.
         order

@@ -102,6 +102,10 @@ class FulfillmentOrder < ActiveRecord::Base
     fulfillment_lines.all? { |l| l.quantity_picked == l.quantity_allocated }
   end
 
+  def mark_shipped!
+    update!(status: "shipped")
+  end
+
   private
 
   def transition!(from:, to:, guard: nil, guard_message: nil)
