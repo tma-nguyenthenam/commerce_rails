@@ -13,6 +13,7 @@ class InventoryApp < Sinatra::Base; end
 Dir[File.join(__dir__, "routes", "*.rb")].sort.each { |f| require f }
 
 class InventoryApp
+  helpers ViewHelpers
   register Sinatra::ActiveRecordExtension
   configure :development, :production do
     enable :logging

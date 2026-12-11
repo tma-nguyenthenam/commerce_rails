@@ -129,6 +129,35 @@ services:
     volumes:
       - ./inventory_service:/inventory
 
+  mailcatcher:
+    image: sj26/mailcatcher
+    container_name: mailcatcher
+    ports:
+      - "1025:1025"
+      - "1080:1080"
+  
+  outbox_publisher:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: ./bin/rails runner script/outbox_publisher_worker.rb
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgres://commerce:password@db:5432/commerce
+      - KAFKA_BROKERS=kafka:9092
+      - OUTBOX_POLL_INTERVAL=2
+      - OUTBOX_BATCH_SIZE=100
+    depends_on:
+      db:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    volumes:
+      - .:/rails
+      - bundle:/usr/local/bundle
+    restart: unless-stopped    
+
 volumes:
   pgdata:
   bundle:

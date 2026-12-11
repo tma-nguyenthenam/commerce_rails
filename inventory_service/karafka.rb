@@ -13,7 +13,7 @@ class KarafkaApp < Karafka::App
     config.client_id = 'inventory_service'
     config.kafka = { 'bootstrap.servers': ENV.fetch('KAFKA_BROKERS', 'localhost:9092') }
     config.consumer_persistence = !Sinatra::Base.development?
-    config.group_id = 'commerce_rails_consumer'
+    config.group_id = 'inventory_service_consumer'
   end
 
   Karafka.monitor.subscribe(
@@ -38,6 +38,9 @@ class KarafkaApp < Karafka::App
     end
     topic 'mailer.login-code' do
       consumer SendLoginCodeConsumer
+    end
+    topic 'products.changed' do
+      consumer ProductChangedConsumer
     end
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_26_042052) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_10_075950) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -63,6 +63,22 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_26_042052) do
     t.index ["user_id"], name: "index_orders_on_user_id"
   end
 
+  create_table "outbox_events", force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.string "aggregate_type", null: false
+    t.string "aggregate_id", null: false
+    t.string "event_type", null: false
+    t.jsonb "payload", default: {}, null: false
+    t.datetime "published_at"
+    t.integer "attempts", default: 0, null: false
+    t.text "last_error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["aggregate_type", "aggregate_id"], name: "index_outbox_events_on_aggregate"
+    t.index ["event_id"], name: "index_outbox_events_on_event_id", unique: true
+    t.index ["published_at"], name: "index_outbox_events_on_published_at"
+  end
+
   create_table "payments", force: :cascade do |t|
     t.bigint "order_id", null: false
     t.string "status", default: "pending", null: false
@@ -100,10 +116,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_26_042052) do
     t.string "slug"
     t.boolean "is_new"
     t.string "tagline"
+    t.string "sku"
     t.index ["category_id"], name: "index_products_on_category_id"
     t.index ["colors"], name: "index_products_on_colors", using: :gin
     t.index ["images"], name: "index_products_on_images", using: :gin
     t.index ["options"], name: "index_products_on_options", using: :gin
+    t.index ["sku"], name: "index_products_on_sku", unique: true
     t.index ["slug"], name: "index_products_on_slug", unique: true
     t.check_constraint "price >= 0::numeric", name: "products_price_non_negative"
     t.check_constraint "stock >= 0", name: "products_stock_non_negative"
@@ -117,6 +135,21 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_26_042052) do
     t.string "provider"
     t.string "uid"
     t.index ["email"], name: "index_users_on_email", unique: true
+  end
+
+  create_table "webhook_events", force: :cascade do |t|
+    t.string "event_id", null: false
+    t.string "event_type", null: false
+    t.jsonb "payload", null: false
+    t.string "status", default: "pending", null: false
+    t.integer "attempts", default: 0, null: false
+    t.datetime "received_at", null: false
+    t.datetime "processed_at"
+    t.text "last_error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_webhook_events_on_event_id", unique: true
+    t.index ["status"], name: "index_webhook_events_on_status"
   end
 
   add_foreign_key "order_items", "orders"

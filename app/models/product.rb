@@ -1,3 +1,5 @@
+require "securerandom"
+
 class Product < ApplicationRecord
   has_many :order_items, dependent: :restrict_with_error
   belongs_to :category, optional: true
@@ -13,10 +15,15 @@ class Product < ApplicationRecord
   validates :stock, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
   before_validation :generate_slug
+  before_validation :generate_sku, on: :create
 
   # jsonb validation: options must be a Hash
   validate :options_is_valid_hash
+  validates :sku, presence: true, uniqueness: true
+  after_create :record_product_created_event
 
+  after_update :record_product_updated_event,
+              if: :inventory_attributes_changed?
   private
 
   def sync_title_and_name
@@ -42,4 +49,43 @@ class Product < ApplicationRecord
       errors.add(:options, "must be a JSON object")
     end
   end
+
+
+  def record_product_created_event
+    record_product_event("product.created")
+  end
+
+  def record_product_updated_event
+    record_product_event("product.updated")
+  end
+
+  def inventory_attributes_changed?
+    saved_change_to_sku? ||
+      saved_change_to_title? ||
+      saved_change_to_name?
+  end
+
+  def record_product_event(event_type)
+    OutboxEvent.create!(
+      event_id: SecureRandom.uuid,
+      aggregate_type: "Product",
+      aggregate_id: id.to_s,
+      event_type: event_type,
+      payload: {
+        product_id: id,
+        sku: sku,
+        name: title
+      }
+    )
+  end
+
+  def generate_sku
+    return if sku.present?
+
+    prefix = (title.presence || name).parameterize.upcase
+    prefix = prefix.first(20)
+
+    self.sku = "#{prefix}-#{SecureRandom.hex(3).upcase}"
+  end
+
 end

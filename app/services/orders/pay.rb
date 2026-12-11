@@ -2,16 +2,6 @@
 # frozen_string_literal: true
 
 module Orders
-  # Orders::Pay - Payment flow with 3 phases
-  #
-  # Phase 1: Short transaction + lock Order
-  # Phase 2: Call Payment Gateway outside transaction
-  # Phase 3: Update Order based on Gateway response
-  #
-  # Rails owns Order.
-  # Sinatra owns Payment.
-  # No duplicate Payment record is created in Rails.
-
   class Pay
     PAYABLE = %w[pending payment_failed].freeze
 
@@ -20,7 +10,7 @@ module Orders
     end
 
     def initialize(
-      gateway: Payments::FakeGateway.new,
+      gateway: Payments::SinatraGateway.new,
       logger: Rails.logger
     )
       @gateway = gateway
@@ -33,41 +23,54 @@ module Orders
 
       return Result.failure(error, order: order) if error
 
-      # Phase 2: Call Payment Gateway outside transaction
+      # Phase 2: Request payment from Sinatra
       begin
         charge = @gateway.charge(
           order_id: order.id,
           amount: order.total,
           idempotency_key: "order-#{order.id}"
         )
-      rescue Payments::GatewayTimeout
+      rescue Payments::GatewayTimeout => e
         # Timeout does not mean payment failed.
-        # Keep payment_pending until reconciliation.
-        log("payment.timeout", order_id: order.id)
+        # Keep payment_pending for reconciliation.
+        log(
+          "payment.timeout",
+          order_id: order.id,
+          error: e.message
+        )
+
+        return Result.failure(:gateway_error, order: order)
+      rescue StandardError => e
+        log(
+          "payment.gateway_error",
+          order_id: order.id,
+          error: "#{e.class}: #{e.message}"
+        )
 
         return Result.failure(:gateway_error, order: order)
       end
 
-      # Phase 3: Update Order based on Gateway response
+      # Phase 3: Handle gateway initialization response.
+      # The final payment result is handled by webhook.
       case charge.status
-      when "paid"
-        order.update!(status: "paid")
+      when "pending"
+        log("payment.pending", order_id: order.id)
 
-        log("payment.paid", order_id: order.id)
+        Result.success(order)
+
+      when "paid"
+        # Do not update Order here.
+        # Wait for the verified webhook.
+        log("payment.awaiting_webhook", order_id: order.id)
 
         Result.success(order)
 
       when "failed"
-        order.update!(status: "payment_failed")
+        # Do not update Order here.
+        # Let the verified webhook determine the final status.
+        log("payment.awaiting_failure_webhook", order_id: order.id)
 
-        log("payment.failed", order_id: order.id)
-
-        Result.failure(:payment_failed, order: order)
-
-      when "pending"
-        log("payment.pending", order_id: order.id)
-
-        Result.failure(:payment_in_progress, order: order)
+        Result.success(order)
 
       else
         log(
