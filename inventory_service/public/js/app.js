@@ -5,6 +5,10 @@ document.addEventListener('DOMContentLoaded', () => {
       case 'user-menu-dropdown':
         new UserMenuDropdownComponent(el);
         break;
+
+      case 'warehouse-map':
+        new WarehouseMapComponent(el);
+        break;
     }
   });
 });
@@ -123,7 +127,7 @@ class WarehouseSubmenu {
   }
 
   async loadWarehouses() {
-    if(this.isError || this.isCached) return;
+    if (this.isError || this.isCached) return;
     this.statusMessage = "Loading warehouses…";
     this.renderWarehouses();
 
@@ -264,7 +268,7 @@ class WarehouseSubmenu {
 
 
 class WarehouseModal {
-  constructor({ url, onCreated = () => {} }) {
+  constructor({ url, onCreated = () => { } }) {
     this.url = url;
     this.onCreated = onCreated;
     this.modal = document.querySelector(".modal");
@@ -438,5 +442,40 @@ class UserMenuDropdownComponent extends BaseComponent {
   setOpen(isOpen) {
     this.menu.classList.toggle("open", isOpen);
     this.toggle.setAttribute("aria-expanded", String(isOpen));
+  }
+}
+
+class WarehouseMapComponent extends BaseComponent {
+  init() {
+    this.toggle = this.container.querySelector('.fullscreen-btn');
+    this.addEventListeners();
+  }
+
+  addEventListeners() {
+    this.toggle.addEventListener("click", () => {
+      this.toggleFullscreen();
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      const icon = document.querySelector('.fullscreen-btn i');
+      if (document.fullscreenElement) {
+        icon.className = 'fas fa-compress';
+      } else {
+        icon.className = 'fas fa-expand';
+      }
+    });
+  }
+
+  toggleFullscreen() {
+    const container = document.getElementById('mapContainer');
+    const icon = document.querySelector('.fullscreen-btn i');
+
+    if (!document.fullscreenElement) {
+      container.requestFullscreen().catch(err => {
+        console.error(`Error attempting to enable fullscreen: ${err.message}`);
+      });
+    } else {
+      document.exitFullscreen();
+    }
   }
 }

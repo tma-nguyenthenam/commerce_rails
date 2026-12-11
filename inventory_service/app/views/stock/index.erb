@@ -5,6 +5,13 @@
   <button type="submit" class="btn">Search</button>
 </form>
 
+<div class="map-container" id="mapContainer" data-component="warehouse-map">
+  <iframe src="/stock/warehouse" style="width:100%;height:100%;border:none;"></iframe>
+  <button class="fullscreen-btn" title="Toggle Fullscreen">
+    <i class="fas fa-expand"></i>
+  </button>
+</div>
+
 <h2>Balances</h2>
 <% if @balances.empty? %>
   <p class="muted">No balances.</p>

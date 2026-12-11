@@ -35,6 +35,10 @@
 </table>
 
 <div class="actions">
+  <% if @order.status == "pending" %>
+    <a href="/fulfillment/<%= @order.id %>/update_allocate" class="btn btn-primary">Update allocate</a>
+  <% end %>
+
   <% if %w[allocated picking].include?(@order.status) %>
     <a href="/fulfillment/<%= @order.id %>/pick" class="btn btn-primary">Go to pick list</a>
   <% elsif @order.status == "packed" %>

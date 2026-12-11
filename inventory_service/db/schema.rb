@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_034819) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_084416) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -27,7 +27,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_034819) do
     t.index ["fulfillment_line_id"], name: "index_allocations_on_fulfillment_line_id"
     t.index ["status"], name: "index_allocations_on_status"
     t.check_constraint "quantity > 0", name: "allocations_quantity_positive"
-    t.check_constraint "status::text = ANY (ARRAY['allocated'::character varying::text, 'picked'::character varying::text, 'packed'::character varying::text, 'shipped'::character varying::text, 'released'::character varying::text])", name: "allocations_status_valid"
+    t.check_constraint "status::text = ANY (ARRAY['allocated'::character varying, 'picked'::character varying, 'packed'::character varying, 'shipped'::character varying, 'released'::character varying]::text[])", name: "allocations_status_valid"
   end
 
   create_table "fulfillment_lines", force: :cascade do |t|
@@ -63,7 +63,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_034819) do
     t.index ["order_id", "warehouse_id"], name: "index_fulfillment_orders_on_order_id_and_warehouse_id", unique: true
     t.index ["shipment_ref"], name: "index_fulfillment_orders_on_shipment_ref"
     t.index ["warehouse_id"], name: "index_fulfillment_orders_on_warehouse_id"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'allocated'::character varying::text, 'picking'::character varying::text, 'packed'::character varying::text, 'ready_to_ship'::character varying::text, 'shipped'::character varying::text, 'cancelled'::character varying::text])", name: "fulfillment_orders_status_valid"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'allocated'::character varying, 'picking'::character varying, 'packed'::character varying, 'ready_to_ship'::character varying, 'shipped'::character varying, 'cancelled'::character varying]::text[])", name: "fulfillment_orders_status_valid"
   end
 
   create_table "fulfillment_package_items", force: :cascade do |t|
@@ -121,7 +121,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_034819) do
     t.datetime "updated_at", null: false
     t.index ["reference"], name: "index_inbound_shipments_on_reference", unique: true
     t.index ["warehouse_id"], name: "index_inbound_shipments_on_warehouse_id"
-    t.check_constraint "status::text = ANY (ARRAY['expected'::character varying::text, 'receiving'::character varying::text, 'received'::character varying::text, 'closed'::character varying::text])", name: "inbound_status_valid"
+    t.check_constraint "status::text = ANY (ARRAY['expected'::character varying, 'receiving'::character varying, 'received'::character varying, 'closed'::character varying]::text[])", name: "inbound_status_valid"
   end
 
   create_table "inbox_events", id: false, force: :cascade do |t|
@@ -143,7 +143,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_034819) do
     t.index ["item_id"], name: "index_inventory_balances_on_item_id"
     t.index ["location_id"], name: "index_inventory_balances_on_location_id"
     t.check_constraint "quantity >= 0", name: "balances_quantity_nonnegative"
-    t.check_constraint "stock_status::text = ANY (ARRAY['available'::character varying::text, 'allocated'::character varying::text, 'damaged'::character varying::text, 'quarantine'::character varying::text, 'in_transit'::character varying::text])", name: "balances_status_valid"
+    t.check_constraint "stock_status::text = ANY (ARRAY['available'::character varying, 'allocated'::character varying, 'damaged'::character varying, 'quarantine'::character varying, 'in_transit'::character varying]::text[])", name: "balances_status_valid"
   end
 
   create_table "items", force: :cascade do |t|
@@ -162,7 +162,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_034819) do
     t.datetime "updated_at", null: false
     t.index ["product_id"], name: "index_items_on_product_id"
     t.index ["sku"], name: "index_items_on_sku", unique: true
-    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'discontinued'::character varying::text])", name: "items_status_valid"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'discontinued'::character varying]::text[])", name: "items_status_valid"
     t.check_constraint "tracking_type::text = 'none'::text", name: "items_tracking_type_valid"
   end
 
@@ -174,11 +174,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_034819) do
     t.string "status", default: "active", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.float "x"
+    t.float "z"
+    t.float "w"
+    t.float "d"
+    t.string "rack"
+    t.integer "level"
+    t.string "label"
     t.index ["parent_id"], name: "index_locations_on_parent_id"
     t.index ["warehouse_id", "code"], name: "index_locations_on_warehouse_id_and_code", unique: true
     t.index ["warehouse_id"], name: "index_locations_on_warehouse_id"
-    t.check_constraint "location_type::text = ANY (ARRAY['zone'::character varying::text, 'aisle'::character varying::text, 'bin'::character varying::text, 'receiving_dock'::character varying::text, 'staging'::character varying::text, 'packing'::character varying::text, 'quarantine'::character varying::text, 'shipping_dock'::character varying::text])", name: "locations_type_valid"
-    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'blocked'::character varying::text])", name: "locations_status_valid"
+    t.check_constraint "location_type::text = ANY (ARRAY['zone'::character varying, 'aisle'::character varying, 'bin'::character varying, 'receiving_dock'::character varying, 'staging'::character varying, 'packing'::character varying, 'quarantine'::character varying, 'shipping_dock'::character varying]::text[])", name: "locations_type_valid"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'blocked'::character varying]::text[])", name: "locations_status_valid"
   end
 
   create_table "outbox_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -208,7 +215,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_034819) do
     t.index ["item_id"], name: "index_stock_movements_on_item_id"
     t.index ["reference_type", "reference_id"], name: "index_stock_movements_on_reference_type_and_reference_id"
     t.index ["to_location_id"], name: "index_stock_movements_on_to_location_id"
-    t.check_constraint "movement_type::text = ANY (ARRAY['opening_balance'::character varying::text, 'receipt'::character varying::text, 'putaway'::character varying::text, 'allocate'::character varying::text, 'deallocate'::character varying::text, 'pick'::character varying::text, 'pack'::character varying::text, 'ship'::character varying::text, 'transfer'::character varying::text, 'damage'::character varying::text, 'return'::character varying::text, 'quarantine'::character varying::text])", name: "movements_type_valid"
+    t.check_constraint "movement_type::text = ANY (ARRAY['opening_balance'::character varying, 'receipt'::character varying, 'putaway'::character varying, 'allocate'::character varying, 'deallocate'::character varying, 'pick'::character varying, 'pack'::character varying, 'ship'::character varying, 'transfer'::character varying, 'damage'::character varying, 'return'::character varying, 'quarantine'::character varying]::text[])", name: "movements_type_valid"
     t.check_constraint "quantity > 0", name: "movements_quantity_positive"
   end
 
