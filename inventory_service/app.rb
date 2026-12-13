@@ -2,6 +2,7 @@
 require "sinatra/base"
 require 'sinatra/activerecord'
 require "json"
+require 'securerandom'
 
 require_relative 'lib/app_logger'
 # Load helpers before routes

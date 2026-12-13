@@ -4,6 +4,8 @@ require 'karafka'
 require 'json'
 require 'active_record'
 require 'sinatra/activerecord'
+require 'securerandom'
+require_relative 'lib/app_logger'
 
 Dir[File.join(__dir__, "app", "models", "*.rb")].sort.each { |f| require f }
 Dir[File.join(__dir__, "app", "consumers", "*.rb")].sort.each { |f| require f }

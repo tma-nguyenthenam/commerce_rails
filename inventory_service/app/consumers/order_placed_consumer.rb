@@ -12,6 +12,8 @@ class OrderPlacedConsumer < ApplicationConsumer
   private
 
   def create_open_fulfillment(payload)
+    puts "============================================>"
+    puts payload
     update_event(payload)
 
     order = payload['order']
@@ -27,7 +29,7 @@ class OrderPlacedConsumer < ApplicationConsumer
         fo.status = 'pending'
       end
 
-      payload['order_items'].each do |line|
+      payload['order_items']&.each do |line|
         item = Item.find_or_create_by!(
           product_id: line['product_id']
         )
@@ -49,7 +51,7 @@ class OrderPlacedConsumer < ApplicationConsumer
   def update_event(payload)
     @inbox_event = InboxEvent.new(
       :event_id => SecureRandom.uuid,
-      :consumer => "OrderPlacedConsumer",
+      :consumer => "OrderPlacedConsumer " + payload['order_items'].to_json,
       :processed_at => Time.now
     )
 

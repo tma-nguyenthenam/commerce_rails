@@ -132,6 +132,17 @@ class InventoryApp
     redirect "/fulfillment/#{fulfillment_order.id}"
   end
 
+  get "/fulfillment/:id/ready_to_ship" do
+    fulfillment_order = FulfillmentOrder.find(params[:id])
+    begin
+      fulfillment_order.mark_ready_to_ship!(shipment_ref: SecureRandom.uuid)
+      flash_now :notice, "Ready to ship, shipment ref created"
+    rescue StandardError => e
+      flash_now :error, e.message
+    end
+    redirect "/fulfillment/#{fulfillment_order.id}"
+  end
+
   private
 
   def parse_package_items(raw)

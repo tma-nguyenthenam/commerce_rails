@@ -120,7 +120,7 @@ module Inventory
         validate_complete_packing!
 
         order.mark_packed!
-        order.mark_ready_to_ship!(shipment_ref: SecureRandom.uuid )
+        order.mark_ready_to_ship!(shipment_ref: SecureRandom.uuid ) unless order.fully_packed?
 
         # The route publishes fulfillment.ready_to_ship after this returns.
         order

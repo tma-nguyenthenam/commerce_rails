@@ -45,6 +45,10 @@
     <a href="/fulfillment/<%= @order.id %>/pack" class="btn btn-primary">Go to packing</a>
   <% end %>
 
+  <% if @order.fully_packed? %>
+    <a href="/fulfillment/<%= @order.id %>/ready_to_ship" class="btn btn-primary">Go to ship</a>
+  <% end %>
+
   <% if !%w[shipped cancelled].include?(@order.status) %>
     <form method="post" action="/fulfillment/<%= @order.id %>/cancel" class="inline-form">
       <%= csrf_tag %>
