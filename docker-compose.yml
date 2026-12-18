@@ -21,10 +21,16 @@ services:
       - SMTP_PORT=${SMTP_PORT}
       - SMTP_USERNAME=${SMTP_USERNAME}
       - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - REDIS_URL=redis://redis:6379/0
     depends_on:
-      - db
-      - payment_service
-      - kafka
+      db:
+        condition: service_healthy
+      payment_service:
+        condition: service_started
+      kafka:
+        condition: service_started
+      redis:
+        condition: service_healthy
     volumes:
       - .:/rails
       - bundle:/usr/local/bundle
@@ -158,6 +164,17 @@ services:
       - bundle:/usr/local/bundle
     restart: unless-stopped    
 
+  redis:
+    image: redis:8-alpine
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
 volumes:
   pgdata:
   bundle:
+  redis-data:

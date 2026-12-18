@@ -12,8 +12,6 @@ class OrderPlacedConsumer < ApplicationConsumer
   private
 
   def create_open_fulfillment(payload)
-    puts "============================================>"
-    puts payload
     update_event(payload)
 
     order = payload['order']
