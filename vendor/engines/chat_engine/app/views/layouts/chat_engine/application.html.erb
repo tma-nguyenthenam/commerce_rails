@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Chat engine</title>
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+
+  <%= yield :head %>
+
+  <%= stylesheet_link_tag    "chat_engine/application", media: "all" %>
+  <%= javascript_include_tag "chat_engine/application", defer: true %>
+</head>
+<body>
+
+<%= yield %>
+
+</body>
+</html>

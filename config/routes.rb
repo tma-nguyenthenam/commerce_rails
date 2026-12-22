@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   mount MyRackApp.new, at: "/rack"
   mount TrainingAdminEngine::Engine => "/admin"
+  mount ChatEngine::Engine => "/chat", as: 'chat_engine'
   get "up" => "rails/health#show", as: :rails_health_check
 
   # Authentication

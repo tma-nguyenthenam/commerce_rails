@@ -1,0 +1,24 @@
+<h1>Start a chat</h1>
+
+<%= form_with model: @conversation, url: create_chat_path do |form| %>
+  <% if @conversation.errors.any? %>
+    <ul>
+      <% @conversation.errors.full_messages.each do |error| %>
+        <li><%= error %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div>
+    <%= form.label :customer_name, "Your name" %>
+    <%= form.text_field :customer_name, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :customer_email, "Email (optional)" %>
+    <%= form.email_field :customer_email %>
+  </div>
+
+  <%= form.submit "Start chat" %>
+<% end %>
+

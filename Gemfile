@@ -63,3 +63,5 @@ gem "training_admin_engine", path: "./vendor/engines/training_admin_engine"
 gem "importmap-rails", "~> 2.2"
 
 gem "turbo-rails", "~> 2.0"
+
+gem "chat_engine", path: "./vendor/engines/chat_engine"

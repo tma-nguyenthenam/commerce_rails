@@ -1,0 +1,34 @@
+<h1>Chat with <%= @conversation.customer_name %></h1>
+
+<p><%= @conversation.customer_email %></p>
+
+<%= render partial: "message", collection: @messages %>
+
+<%= form_with model: @message,
+              url: seller_conversation_messages_path(@conversation),
+              scope: :message do |form| %>
+  <% if @message.errors.any? %>
+    <ul>
+      <% @message.errors.full_messages.each do |error| %>
+        <li><%= error %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div>
+    <%= form.label :message_type, "Message type" %>
+    <%= form.select :message_type, [["Text", "text"], ["Image", "image"], ["Sticker", "sticker"]] %>
+  </div>
+
+  <div>
+    <%= form.label :body, "Message" %>
+    <%= form.text_area :body %>
+  </div>
+
+  <div>
+    <%= form.label :attachment, "Image or sticker file" %>
+    <%= form.file_field :attachment, accept: "image/*" %>
+  </div>
+
+  <%= form.submit "Send reply" %>
+<% end %>

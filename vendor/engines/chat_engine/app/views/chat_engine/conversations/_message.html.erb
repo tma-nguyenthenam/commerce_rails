@@ -1,0 +1,9 @@
+<div class="message">
+  <strong><%= message.sender_role.humanize %>:</strong>
+
+  <% if message.body.present? %>
+    <p><%= message.body %></p>
+  <% end %>
+
+  <small><%= l(message.created_at, format: :short) %></small>
+</div>
