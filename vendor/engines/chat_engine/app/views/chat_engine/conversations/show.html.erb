@@ -1,0 +1,69 @@
+<h1>Chat with the seller</h1>
+
+<%= render partial: "message", collection: @messages %>
+
+<%= form_with model: @message, url: chat_messages_path, scope: :message do |form| %>
+  <% if @message.errors.any? %>
+    <ul>
+      <% @message.errors.full_messages.each do |error| %>
+        <li><%= error %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div>
+    <%= form.label :message_type, "Message type" %>
+    <%= form.select :message_type, [["Text", "text"], ["Image", "image"], ["Sticker", "sticker"]] %>
+  </div>
+
+  <div>
+    <%= form.label :body, "Message" %>
+    <%= form.text_area :body %>
+  </div>
+
+  <div>
+    <%= form.label :attachment, "Image or sticker file" %>
+    <%= form.file_field :attachment, accept: "image/*" %>
+  </div>
+
+  <%= form.submit "Send" %>
+<% end %>
+<div data-controller="chat-popup">
+  <button class="chat-fab" id="chatFab" aria-label="Open chat">
+    💬<span class="fab-badge" id="fabBadge"></span>
+  </button>
+
+  <div class="chat-popup" id="chatPopup" role="dialog" aria-label="Chat with ShopWave">
+    <div class="popup-head">
+      <div class="avatar">SW</div>
+      <div class="info">
+        <div class="name">ShopWave Support</div>
+        <div class="status">Online · replies in a few minutes</div>
+      </div>
+      <button class="icon-btn" id="popupMin" aria-label="Minimize chat">✕</button>
+    </div>
+
+    <div class="product-card">
+      <div class="thumb">🎧</div>
+      <div>
+        <div class="p-name">SoundCore Pro Wireless Headphones</div>
+        <div class="p-price">$59.90 <span style="color:var(--muted);font-weight:400;text-decoration:line-through">$89.00</span></div>
+      </div>
+    </div>
+
+    <div class="popup-messages" id="popupMsgs">
+    </div>
+
+    <div class="quick-replies">
+      <button data-q="Yes, please reserve it!">Yes, reserve it</button>
+      <button data-q="What is the delivery time?">Delivery time?</button>
+      <button data-q="Do you have a discount code?">Discount code?</button>
+    </div>
+
+    <form class="popup-input" id="popupForm">
+      <input type="text" id="popupText" placeholder="Type your message…" autocomplete="off" />
+      <button type="button" class="emoji">😊</button>
+      <button type="submit" class="send" aria-label="Send">➤</button>
+    </form>
+  </div>
+<div>

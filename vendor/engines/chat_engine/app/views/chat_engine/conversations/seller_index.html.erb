@@ -1,0 +1,48 @@
+<h1>Customer conversations</h1>
+
+<% if @conversations.empty? %>
+  <p>No conversations yet.</p>
+<% else %>
+  <ul hidden>
+    <% @conversations.each do |conversation| %>
+      <li>
+        <%= link_to conversation.customer_name,
+                    seller_conversation_path(conversation) %>
+
+        <% if conversation.customer_email.present? %>
+          — <%= conversation.customer_email %>
+        <% end %>
+
+        — <%= conversation.status %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+
+<div class="seller-view" id="sellerView" data-controller="seller-inbox">
+  <div class="inbox">
+
+    <aside class="conv-list">
+      <div class="list-head">
+        <h2>Messages <span style="font-size:12px;color:var(--muted);font-weight:400">· 3 unread</span></h2>
+        <input type="text" placeholder="🔍 Search conversations" id="convSearch" />
+      </div>
+      <div class="conv-scroll" id="convList"></div>
+    </aside>
+
+    <section class="chat-pane">
+      <div class="pane-head" id="paneHead"></div>
+      <div class="pane-messages" id="paneMsgs"></div>
+      <form class="pane-input" id="paneForm">
+        <div class="tools">
+          <button type="button">📎</button>
+          <button type="button">🖼️</button>
+          <button type="button">📦</button>
+        </div>
+        <input type="text" id="paneText" placeholder="Reply to customer…" autocomplete="off" />
+        <button type="submit" class="send">Send</button>
+      </form>
+    </section>
+
+  </div>
+</div>

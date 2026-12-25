@@ -65,3 +65,5 @@ gem "importmap-rails", "~> 2.2"
 gem "turbo-rails", "~> 2.0"
 gem "aws-sdk-s3", require: false
 gem "aws-sdk-sqs", require: false
+
+gem "chat_engine", path: "./vendor/engines/chat_engine"

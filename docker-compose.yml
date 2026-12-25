@@ -22,6 +22,8 @@ services:
       - SMTP_USERNAME=${SMTP_USERNAME}
       - SMTP_PASSWORD=${SMTP_PASSWORD}
       - REDIS_URL=redis://redis:6379/0
+      - WEB_CONCURRENCY=2
+      - RAILS_MAX_THREADS=5
     depends_on:
       db:
         condition: service_healthy
