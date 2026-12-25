@@ -6,6 +6,10 @@ Rails.application.routes.draw do
   # Authentication
   get "/auth/:provider/callback", to: "sessions#create"
   delete "/logout", to: "sessions#destroy", as: :logout
+  
+  # User Profile
+  get "/profile", to: "profiles#show", as: :profile
+  patch "/profile", to: "profiles#update"
 
   root "store#index"
   resources :products

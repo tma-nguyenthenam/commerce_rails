@@ -26,8 +26,20 @@
       
         <% if user_signed_in? %>
           <div class="user-info">
+            <%= link_to "My Profile", profile_path %>
+
+            <% if current_user.avatar.attached? %>
+              <%= image_tag url_for(current_user.avatar),
+                  alt: "Avatar",
+                  style: "width: 36px; height: 36px; border-radius: 50%; object-fit: cover;" %>
+            <% end %>
+
             <span><%= current_user.name.presence || current_user.email %></span>
-            <%= button_to "Log out", logout_path, method: :delete, class: "btn btn-sm btn-danger", data: { turbo: false } %>
+
+            <%= button_to "Log out", logout_path,
+                method: :delete,
+                class: "btn btn-sm btn-danger",
+                data: { turbo: false } %>
           </div>
         <% else %>
           <%= button_to "Sign in", "/auth/openid_connect", method: :post, class: "btn btn-sm btn-primary", data: { turbo: false } %>

@@ -43,6 +43,6 @@ module CommerceApi
     # Skip views, helpers and assets when generating a new resource.
     config.importmap.cache_sweepers << Rails.root.join("app/javascript")
 
-    config.middleware.use RequestLogger
+    config.middleware.use ::Middleware::RequestLogger
   end
 end

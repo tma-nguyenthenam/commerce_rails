@@ -458,3 +458,26 @@ footer {
   .hero .subtitle { font-size: 17px; }
   .buy-bar-inner { flex-wrap: wrap; }
 }
+
+.user-info,
+.user-profile-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-profile-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.user-profile-link:hover {
+  text-decoration: underline;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}

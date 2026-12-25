@@ -1,0 +1,51 @@
+<div class="profile-container">
+  <h1>My Profile</h1>
+
+  <div class="profile-info">
+    <p>
+      <strong>Name:</strong>
+      <%= current_user.name %>
+    </p>
+
+    <p>
+      <strong>Email:</strong>
+      <%= current_user.email %>
+    </p>
+  </div>
+
+  <div class="avatar-section">
+    <h2>Profile Avatar</h2>
+
+    <% if current_user.avatar.attached? %>
+      <div class="current-avatar">
+        <%= image_tag rails_storage_proxy_path(current_user.avatar),
+            alt: "User Avatar",
+            width: 180,
+            height: 180,
+            style: "object-fit: cover; border-radius: 50%;" %>
+      </div>
+    <% else %>
+      <p>You haven't uploaded an avatar yet.</p>
+    <% end %>
+
+    <%= form_with(
+      url: profile_path,
+      scope: :user,
+      method: :patch,
+      multipart: true
+    ) do |form| %>
+
+      <div class="form-group">
+        <%= form.label :avatar, "Choose your avatar" %>
+
+        <%= form.file_field :avatar,
+            accept: "image/jpeg,image/png,image/webp",
+            required: true %>
+      </div>
+
+      <div class="form-actions">
+        <%= form.submit "Upload Avatar" %>
+      </div>
+    <% end %>
+  </div>
+</div>

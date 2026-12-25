@@ -34,6 +34,9 @@ services:
     volumes:
       - .:/rails
       - bundle:/usr/local/bundle
+    networks:
+      - default
+      - shared-s3
 
   db:
     image: postgres:16
@@ -42,7 +45,7 @@ services:
       POSTGRES_USER: commerce
       POSTGRES_PASSWORD: password
     ports:
-      - "5433:5432" # 5433 để không trùng PostgreSQL cài sẵn trên máy (5432)
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -66,6 +69,7 @@ services:
         condition: service_healthy
     volumes:
       - ./payment_service:/app
+
   webhook_worker:
     build:
       context: ./payment_service
@@ -141,7 +145,7 @@ services:
     ports:
       - "1025:1025"
       - "1080:1080"
-  
+
   outbox_publisher:
     build:
       context: .
@@ -162,7 +166,33 @@ services:
     volumes:
       - .:/rails
       - bundle:/usr/local/bundle
-    restart: unless-stopped    
+    restart: unless-stopped
+
+  email_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: ./bin/rails runner script/email_worker.rb
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgres://commerce:password@db:5432/commerce
+      - SMTP_ADDRESS=${SMTP_ADDRESS}
+      - SMTP_PORT=${SMTP_PORT}
+      - SMTP_USERNAME=${SMTP_USERNAME}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+      mailcatcher:
+        condition: service_started
+    volumes:
+      - .:/rails
+      - bundle:/usr/local/bundle
+    networks:
+      - default
+      - shared-s3
+    restart: unless-stopped
 
   redis:
     image: redis:8-alpine
@@ -178,3 +208,8 @@ volumes:
   pgdata:
   bundle:
   redis-data:
+
+networks:
+  default:
+  shared-s3:
+    external: true

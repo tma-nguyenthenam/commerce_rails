@@ -3,6 +3,7 @@ require "securerandom"
 class Product < ApplicationRecord
   has_many :order_items, dependent: :restrict_with_error
   belongs_to :category, optional: true
+  has_one_attached :image
 
   # ── Bước 8: giai đoạn "ghi cả hai cột" (dual-write) ─────────────────────────
   # Trong lúc đổi tên name -> title, code cũ chỉ biết `name`, code mới chỉ biết
